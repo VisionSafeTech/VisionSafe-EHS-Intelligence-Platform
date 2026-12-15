@@ -1,0 +1,3203 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VisionSafe EHS Intelligence Platform</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts (Sarabun & Prompt) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            prompt: ['Prompt', 'sans-serif'],
+            sarabun: ['Sarabun', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            },
+            secondary: {
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', 'Prompt', sans-serif;
+      background-color: #f8fafc;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+  <!-- TOP BAR -->
+  <header class="bg-gradient-to-r from-brand-900 via-brand-800 to-emerald-950 text-white shadow-md border-b border-brand-700 px-4 py-3 sticky top-0 z-40">
+    <div class="max-w-[1600px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+      <!-- Logo and Slogan -->
+      <div class="flex items-center gap-3">
+        <div class="p-2 bg-white rounded-lg shadow-inner">
+          <svg class="w-8 h-8 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-prompt font-bold text-lg md:text-xl tracking-wide flex items-center gap-2">
+            VisionSafe <span class="text-xs bg-emerald-500/30 text-emerald-300 font-semibold px-2 py-0.5 rounded-full border border-emerald-400/20">EHS Intelligence</span>
+          </h1>
+          <p class="text-xs text-brand-200">ระบบประเมินกฎหมายและปฏิบัติการความปลอดภัยอัจฉริยะ (All-in-One)</p>
+        </div>
+      </div>
+
+      <!-- Quick Stats & Controls -->
+      <div class="flex flex-wrap items-center gap-3 md:gap-5 text-sm w-full md:w-auto justify-end">
+        <!-- Live Profile Badge -->
+        <div class="bg-brand-950/60 border border-brand-700/50 rounded-lg px-3 py-1.5 flex items-center gap-2">
+          <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></div>
+          <span class="text-xs">บริษัท: <strong id="header-company-name" class="text-emerald-300">บจก. รักษาความปลอดภัยไทย</strong></span>
+        </div>
+
+        <!-- Role Selector (RBAC Demo) -->
+        <div class="flex items-center gap-1.5 bg-brand-950/40 rounded-lg p-1 border border-brand-700/40">
+          <span class="text-xs text-brand-200 px-1.5">สิทธิ์ใช้งาน:</span>
+          <select id="user-role-selector" onchange="changeUserRole(this.value)" class="bg-brand-900 text-xs text-white rounded border-none focus:ring-1 focus:ring-emerald-400 p-1 cursor-pointer">
+            <option value="officer">จป. วิชาชีพ (Safety Officer)</option>
+            <option value="executive">ผู้บริหาร (Executive)</option>
+            <option value="worker">พนักงานทั่วไป (Employee)</option>
+          </select>
+        </div>
+
+        <!-- Safety Score Badge -->
+        <div class="bg-yellow-500/10 border border-yellow-500/20 text-yellow-300 rounded-lg px-3 py-1.5 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+          </svg>
+          <span class="text-xs font-semibold">Safety Points: <span id="header-safety-score" class="text-yellow-400 font-bold">450</span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BODY CONTENT WRAPPER -->
+  <div class="flex-grow flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto relative">
+    
+    <!-- SIDE NAVIGATION -->
+    <aside class="w-full lg:w-72 bg-white border-r border-slate-200 flex flex-col shrink-0">
+      <!-- Section header -->
+      <div class="p-4 border-b border-slate-100 bg-slate-50/50">
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider font-prompt">เมนูระบบนำทาง</p>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="p-3 space-y-1 flex-grow">
+        <!-- ONBOARDING & LEGAL -->
+        <div class="mb-4">
+          <p class="text-xs font-semibold text-slate-400 px-3 mb-1">เริ่มต้นใช้งาน & กฎหมาย</p>
+          <button onclick="switchTab('onboarding')" id="menu-onboarding" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-brand-700 bg-brand-50 border border-brand-100 font-semibold transition">
+            <div class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              <span>1. ลงทะเบียน & กฎหมาย</span>
+            </div>
+            <span class="text-xs bg-brand-200 text-brand-800 px-1.5 py-0.5 rounded font-bold">Onboarding</span>
+          </button>
+        </div>
+
+        <!-- OPERATIONAL FEATURES -->
+        <div class="mb-4">
+          <p class="text-xs font-semibold text-slate-400 px-3 mb-1">ส่วนปฏิบัติการประจำวัน</p>
+          <div class="space-y-1">
+            <button onclick="switchTab('operations-inspection')" id="menu-operations-inspection" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition text-left">
+              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+              </svg>
+              <span>QR Smart Inspection</span>
+            </button>
+            <button onclick="switchTab('operations-ptw')" id="menu-operations-ptw" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition text-left">
+              <div class="flex items-center gap-3">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+                <span>E-Permit to Work (PTW)</span>
+              </div>
+              <span id="badge-active-ptw" class="text-xs bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">2 รออนุมัติ</span>
+            </button>
+            <button onclick="switchTab('operations-incidents')" id="menu-operations-incidents" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition text-left">
+              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+              <span>JSA & Incident Log</span>
+            </button>
+            <button onclick="switchTab('operations-training')" id="menu-operations-training" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition text-left">
+              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+              </svg>
+              <span>LMS & Training Matrix</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SMART & AI FEATURES -->
+        <div>
+          <p class="text-xs font-semibold text-slate-400 px-3 mb-1">ฟีเจอร์อัจฉริยะ (AI-Driven)</p>
+          <div class="space-y-1">
+            <button onclick="switchTab('ai-hazard')" id="menu-ai-hazard" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition text-left">
+              <div class="flex items-center gap-3">
+                <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span>AI Hazard Detector</span>
+              </div>
+              <span class="text-[10px] bg-blue-100 text-blue-800 px-1 py-0.2 rounded font-semibold uppercase tracking-wider">AI Photo</span>
+            </button>
+            <button onclick="switchTab('ai-assistant')" id="menu-ai-assistant" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition text-left">
+              <div class="flex items-center gap-3">
+                <svg class="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                </svg>
+                <span>AI Law Chatbot</span>
+              </div>
+              <span class="text-[10px] bg-purple-100 text-purple-800 px-1 py-0.2 rounded font-semibold uppercase tracking-wider">Smart Assist</span>
+            </button>
+            <button onclick="switchTab('ai-predictive')" id="menu-ai-predictive" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition text-left">
+              <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+              </svg>
+              <span>Predictive Analytics</span>
+            </button>
+            <button onclick="switchTab('ai-gamification')" id="menu-ai-gamification" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition text-left">
+              <div class="flex items-center gap-3">
+                <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5a2 2 0 10-2 2h2zm0 0h4l1 3H7l1-3h4z"/>
+                </svg>
+                <span>Safety Score & Rewards</span>
+              </div>
+              <span class="text-xs text-yellow-600 font-bold bg-yellow-50 px-1 rounded">ล่าจุดเสี่ยง</span>
+            </button>
+            <button onclick="switchTab('ai-reports')" id="menu-ai-reports" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition text-left">
+              <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              <span>Auto-Compliance & Audit</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- SIDEBAR FOOTER & SYSTEM LOG -->
+      <div class="p-4 border-t border-slate-200 bg-slate-50">
+        <div class="flex items-center gap-3">
+          <div class="p-1.5 bg-brand-100 rounded text-brand-700">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-slate-700">VisionSafe Engine v2.0</p>
+            <p class="text-[10px] text-slate-400">ฐานข้อมูลกฎหมายไทย อัปเดต 2026</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-grow p-4 md:p-6 lg:p-8 overflow-y-auto max-w-full">
+      
+      <!-- TAB 1: ONBOARDING & LEGAL REGISTER (WIZARD & ANNUAL PLAN) -->
+      <div id="tab-onboarding" class="tab-content">
+        <div class="mb-6">
+          <span class="text-xs bg-brand-100 text-brand-800 font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">Step 1-5 Onboarding Setup</span>
+          <h2 class="text-2xl font-prompt font-bold text-slate-800 mt-2">ระบบประเมินฐานข้อมูลตั้งต้นและตรวจสอบข้อกำหนดกฎหมาย (Smart Legal Onboarding)</h2>
+          <p class="text-sm text-slate-500">กรอกข้อมูลพื้นฐานเพื่อระบุกฎหมายความปลอดภัย แสง เสียง ความร้อน และจัดทำแผนแม่บทความปลอดภัยประจำปีอัตโนมัติ</p>
+        </div>
+
+        <!-- 5-STEP WIZARD CAROUSEL CONTAINER -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-8">
+          <!-- Wizard Steps Headers -->
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-wrap justify-center gap-2 md:gap-4 lg:gap-8">
+            <div id="wizard-badge-1" class="wizard-step-badge flex items-center gap-2 text-xs md:text-sm font-semibold text-brand-700 bg-brand-50 border border-brand-200 px-3 py-1.5 rounded-full font-prompt">
+              <span class="w-5 h-5 bg-brand-600 text-white rounded-full flex items-center justify-center text-[10px]">1</span> ข้อมูลบริษัท
+            </div>
+            <div id="wizard-badge-2" class="wizard-step-badge flex items-center gap-2 text-xs md:text-sm font-semibold text-slate-400 px-3 py-1.5 rounded-full font-prompt">
+              <span class="w-5 h-5 bg-slate-300 text-white rounded-full flex items-center justify-center text-[10px]">2</span> ขนาดองค์กร
+            </div>
+            <div id="wizard-badge-3" class="wizard-step-badge flex items-center gap-2 text-xs md:text-sm font-semibold text-slate-400 px-3 py-1.5 rounded-full font-prompt">
+              <span class="w-5 h-5 bg-slate-300 text-white rounded-full flex items-center justify-center text-[10px]">3</span> เครื่องจักร
+            </div>
+            <div id="wizard-badge-4" class="wizard-step-badge flex items-center gap-2 text-xs md:text-sm font-semibold text-slate-400 px-3 py-1.5 rounded-full font-prompt">
+              <span class="w-5 h-5 bg-slate-300 text-white rounded-full flex items-center justify-center text-[10px]">4</span> สารเคมี
+            </div>
+            <div id="wizard-badge-5" class="wizard-step-badge flex items-center gap-2 text-xs md:text-sm font-semibold text-slate-400 px-3 py-1.5 rounded-full font-prompt">
+              <span class="w-5 h-5 bg-slate-300 text-white rounded-full flex items-center justify-center text-[10px]">5</span> สิ่งแวดล้อม
+            </div>
+          </div>
+
+          <!-- Wizard Body Content -->
+          <div class="p-6 md:p-8">
+            <form id="onboarding-form" onsubmit="event.preventDefault();">
+              <!-- STEP 1: ข้อมูลบริษัท -->
+              <div id="wizard-step-1" class="wizard-panel">
+                <div class="max-w-3xl mx-auto space-y-6">
+                  <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+                    <svg class="w-6 h-6 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                    </svg>
+                    <div>
+                      <h3 class="font-prompt font-bold text-lg text-slate-800">ข้อมูลบริษัท</h3>
+                      <p class="text-xs text-slate-500">ระบุข้อมูลนิติบุคคลและประเภทธุรกิจพื้นฐานขององค์กร</p>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">ชื่อบริษัท / นิติบุคคล <span class="text-rose-500">*</span></label>
+                      <input type="text" id="input-company-name" required value="บริษัท บิลเดอร์ความปลอดภัยไทย จำกัด" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">ประเภทนิติบุคคล</label>
+                      <select id="input-company-type" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+                        <option value="ltd">บริษัท จำกัด</option>
+                        <option value="plc">บริษัท มหาชน จำกัด</option>
+                        <option value="partnership">ห้างหุ้นส่วนจำกัด / อื่นๆ</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">ประเภทสถานประกอบกิจการ <span class="text-rose-500">*</span> <span class="text-xs text-emerald-600 font-normal">(ตามบัญชีท้ายกฎกระทรวง จป. 2565)</span></label>
+                    <select id="input-business-type" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+                      <option value="ac2">บัญชี 2 - โรงงานอุตสาหกรรม, โรงงานผลิต, งานก่อสร้าง, ขนส่ง, งานซ่อมบำรุงและบริการเครื่องจักร</option>
+                      <option value="ac1">บัญชี 1 - เหมืองแร่, โรงกลั่นน้ำมัน, ปิโตรเคมี, เคมีภัณฑ์ หรืออุตสาหกรรมขั้นสูงที่มีอันตรายสูง</option>
+                      <option value="ac3">บัญชี 3 - สำนักงานทั่วไป, ห้างสรรพสินค้า, โรงแรม, ธนาคาร, สถานพยาบาล, งานบริการทั่วไป</option>
+                    </select>
+                    <p class="text-[11px] text-slate-400 mt-1">การเลือกบัญชีสถานประกอบการจะส่งผลโดยตรงต่อข้อกำหนดระดับ จป. (วิชาชีพ/เทคนิคขั้นสูง) และ คณะกรรมการ คปอ. ตามพระราชบัญญัติความปลอดภัยฯ</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- STEP 2: ขนาดองค์กร -->
+              <div id="wizard-step-2" class="wizard-panel hidden">
+                <div class="max-w-3xl mx-auto space-y-6">
+                  <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+                    <svg class="w-6 h-6 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                    <div>
+                      <h3 class="font-prompt font-bold text-lg text-slate-800">ขนาดองค์กรและรูปแบบการทำงาน</h3>
+                      <p class="text-xs text-slate-500">ระบุจำนวนพนักงาน ข้อมูลผู้รับเหมา และชั่วโมงการทำงาน</p>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                      <label class="block text-xs font-bold text-slate-600 mb-2">จำนวนพนักงานทั้งหมด <span class="text-rose-500">*</span></label>
+                      <input type="number" id="input-employee-count" value="120" min="1" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-slate-600 mb-2">แรงงานต่างด้าว (คน)</label>
+                      <input type="number" id="input-foreign-count" value="15" min="0" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-slate-600 mb-2">ผู้รับเหมาช่วง (Contractors)</label>
+                      <input type="number" id="input-contractor-count" value="25" min="0" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-2">จำนวนกะทำงานต่อวัน</label>
+                    <div class="grid grid-cols-3 gap-3">
+                      <label class="border rounded-lg p-3 flex items-center justify-center gap-2 cursor-pointer hover:bg-slate-50 transition" id="shift-label-1">
+                        <input type="radio" name="input-shifts" value="1" checked class="text-brand-600 focus:ring-brand-500">
+                        <span class="text-sm font-semibold">1 กะ (8 ชม.)</span>
+                      </label>
+                      <label class="border rounded-lg p-3 flex items-center justify-center gap-2 cursor-pointer hover:bg-slate-50 transition" id="shift-label-2">
+                        <input type="radio" name="input-shifts" value="2" class="text-brand-600 focus:ring-brand-500">
+                        <span class="text-sm font-semibold">2 กะ (16 ชม.)</span>
+                      </label>
+                      <label class="border rounded-lg p-3 flex items-center justify-center gap-2 cursor-pointer hover:bg-slate-50 transition" id="shift-label-3">
+                        <input type="radio" name="input-shifts" value="3" class="text-brand-600 focus:ring-brand-500">
+                        <span class="text-sm font-semibold">3 กะ (24 ชม.)</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- STEP 3: เครื่องจักรและอุปกรณ์ -->
+              <div id="wizard-step-3" class="wizard-panel hidden">
+                <div class="max-w-3xl mx-auto space-y-6">
+                  <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+                    <svg class="w-6 h-6 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <div>
+                      <h3 class="font-prompt font-bold text-lg text-slate-800">เครื่องจักรและอุปกรณ์ในสถานประกอบกิจการ</h3>
+                      <p class="text-xs text-slate-500">เลือกประเภทเครื่องจักรที่มีเพื่อวิเคราะห์การตรวจรับรองตามรอบระยะเวลาของกฎหมายความปลอดภัย</p>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="machinery-grid">
+                    <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                      <input type="checkbox" id="m_boiler" checked class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                      <div>
+                        <span class="text-sm font-semibold text-slate-700">หม้อน้ำ / หม้อต้มที่ใช้ของเหลวเป็นสื่อนำความร้อน</span>
+                        <p class="text-[11px] text-slate-400">กฎหมายความปลอดภัยหม้อไอน้ำ (ตรวจปีละครั้ง - คป.1)</p>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                      <input type="checkbox" id="m_crane" checked class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                      <div>
+                        <span class="text-sm font-semibold text-slate-700">ปั้นจั่น / เครน</span>
+                        <p class="text-[11px] text-slate-400">กฎหมายควบคุมและวิศวกรรมควบคุม (ปจ.1 / ปจ.2)</p>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                      <input type="checkbox" id="m_forklift" checked class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                      <div>
+                        <span class="text-sm font-semibold text-slate-700">รถยก (Forklift)</span>
+                        <p class="text-[11px] text-slate-400">การขับขี่รถยกปลอดภัยและการตรวจสภาพประจำปี</p>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                      <input type="checkbox" id="m_lift" class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                      <div>
+                        <span class="text-sm font-semibold text-slate-700">ลิฟต์ / บันไดเลื่อน</span>
+                        <p class="text-[11px] text-slate-400">ตรวจสุขภาพและรับรองความปลอดภัยโครงสร้างเชิงกล</p>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                      <input type="checkbox" id="m_ammonia" class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                      <div>
+                        <span class="text-sm font-semibold text-slate-700">ระบบทำความเย็นแอมโมเนีย (NH3)</span>
+                        <p class="text-[11px] text-slate-400">ควบคุมระบบก๊าซพิษรั่วไหลและแผนป้องกันอุบัติภัยร้ายแรง</p>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                      <input type="checkbox" id="m_cnc" class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                      <div>
+                        <span class="text-sm font-semibold text-slate-700">เครื่องจักร CNC / กลึง / เจียร</span>
+                        <p class="text-[11px] text-slate-400">ความปลอดภัยของเครื่องเจียระไน เครื่องเพรส และครอบป้องกันอันตราย</p>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                      <input type="checkbox" id="m_height" checked class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                      <div>
+                        <span class="text-sm font-semibold text-slate-700">นั่งร้าน / งานที่สูง (เสี่ยงตกน้ำ/ตึก)</span>
+                        <p class="text-[11px] text-slate-400">ข้อบังคับการป้องกันการตกจากที่สูง (> 2 เมตร)</p>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                      <input type="checkbox" id="m_confined" class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                      <div>
+                        <span class="text-sm font-semibold text-slate-700">ที่อับอากาศ (ถัง, บ่อ, ไซโล)</span>
+                        <p class="text-[11px] text-slate-400">การอบรมที่อับอากาศ, อุปกรณ์วัดก๊าซ และ E-Permit</p>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                      <input type="checkbox" id="m_electrical" checked class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                      <div>
+                        <span class="text-sm font-semibold text-slate-700">ระบบไฟฟ้าแรงสูง / แผงจ่ายไฟหลัก (>50V)</span>
+                        <p class="text-[11px] text-slate-400">การตรวจบำรุงรักษาระบบไฟฟ้ารอบปีโดยวิศวกรไฟฟ้า</p>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- STEP 4: สารเคมีและสิ่งอันตราย -->
+              <div id="wizard-step-4" class="wizard-panel hidden">
+                <div class="max-w-3xl mx-auto space-y-6">
+                  <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+                    <svg class="w-6 h-6 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                    </svg>
+                    <div>
+                      <h3 class="font-prompt font-bold text-lg text-slate-800">สารเคมีและวัตถุอันตราย</h3>
+                      <p class="text-xs text-slate-500">เลือกปัจจัยทางเคมีและกายภาพที่พนักงานสัมผัส เพื่อจัดแผนตรวจวัดสิ่งแวดล้อมและสุขภาพเชิงรุก</p>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="chemical-grid">
+                    <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                      <input type="checkbox" id="c_hazard" checked class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                      <div>
+                        <span class="text-sm font-semibold text-slate-700">สารเคมีอันตราย / ตัวทำละลาย</span>
+                        <p class="text-[11px] text-slate-400">ต้องมีสารบบข้อมูลความปลอดภัย (SDS) และรายงาน สอ.1</p>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                      <input type="checkbox" id="c_lpg" class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                      <div>
+                        <span class="text-sm font-semibold text-slate-700">LPG / ก๊าซธรรมชาติในกระบวนการผลิต</span>
+                        <p class="text-[11px] text-slate-400">ควบคุมความปลอดภัยระบบก๊าซหุงต้ม อุปกรณ์นิรภัยรับแรงดัน</p>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                      <input type="checkbox" id="c_asbestos" class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                      <div>
+                        <span class="text-sm font-semibold text-slate-700">แร่ใยหิน (Asbestos)</span>
+                        <p class="text-[11px] text-slate-400">สารควบคุมพิเศษด้านสุขภาพและฝุ่นละอองในปอด</p>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                      <input type="checkbox" id="c_noise" checked class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                      <div>
+                        <span class="text-sm font-semibold text-slate-700">เสียงดังในที่ทำงาน (>= 85 dBA)</span>
+                        <p class="text-[11px] text-slate-400">ตรวจสุขภาพวัดการได้ยิน (Audiogram) และโปรแกรมอนุรักษ์การได้ยิน</p>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                      <input type="checkbox" id="c_temp" class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                      <div>
+                        <span class="text-sm font-semibold text-slate-700">ความร้อน / ความเย็นจัดในการทำงาน</span>
+                        <p class="text-[11px] text-slate-400">วัดความร้อนดัชนี WBGT และจัดเตรียมเวลาพักพนักงานอย่างเหมาะสม</p>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                      <input type="checkbox" id="c_dust" checked class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                      <div>
+                        <span class="text-sm font-semibold text-slate-700">ฝุ่น / ไอระเหย / ควันเชื่อมเหล็ก</span>
+                        <p class="text-[11px] text-slate-400">ตรวจสภาพแวดล้อมและวัดหาค่าปริมาณฝุ่นรวม (Total Dust)</p>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                      <input type="checkbox" id="c_radiation" class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                      <div>
+                        <span class="text-sm font-semibold text-slate-700">รังสี / สารกัมมันตรังสี</span>
+                        <p class="text-[11px] text-slate-400">ต้องมีอุปกรณ์วัดปริมาณรังสีติดตัว (TLD Badge) และเกราะกำบังอันตราย</p>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                      <input type="checkbox" id="c_flammable" class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                      <div>
+                        <span class="text-sm font-semibold text-slate-700">สารไวไฟ / สารระเบิด</span>
+                        <p class="text-[11px] text-slate-400">การติดตั้งระบบป้องกันไฟไหม้, ระบบตัดวงจรอัตโนมัติ และสีกราวด์กันสถิต</p>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- STEP 5: สิ่งแวดล้อม & กิจการเฉพาะทาง -->
+              <div id="wizard-step-5" class="wizard-panel hidden">
+                <div class="max-w-3xl mx-auto space-y-6">
+                  <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+                    <svg class="w-6 h-6 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707.707M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <div>
+                      <h3 class="font-prompt font-bold text-lg text-slate-800">ด้านสิ่งแวดล้อมและกิจการเฉพาะทาง</h3>
+                      <p class="text-xs text-slate-500">ระบุกิจกรรมเพื่อความสอดคล้องกับ พ.ร.บ. โรงงาน และรายงานการปล่อยสิ่งแวดล้อม</p>
+                    </div>
+                  </div>
+
+                  <!-- สิ่งแวดล้อม -->
+                  <div class="space-y-3">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">ระบบจัดการสิ่งแวดล้อม</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                        <input type="checkbox" id="env_water" class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                        <div>
+                          <span class="text-sm font-semibold text-slate-700">ระบบบำบัดน้ำเสียโรงงาน</span>
+                          <p class="text-[11px] text-slate-400">รายงานคุณภาพน้ำทิ้งรายเดือนและแต่งตั้งผู้ควบคุมระบบบำบัด</p>
+                        </div>
+                      </label>
+
+                      <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                        <input type="checkbox" id="env_waste" checked class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                        <div>
+                          <span class="text-sm font-semibold text-slate-700">กากอุตสาหกรรม / ขยะอันตราย (กอ.1 / กอ.2)</span>
+                          <p class="text-[11px] text-slate-400">การขนถ่ายนำไปบำบัดกำจัด ผ่านระบบคลาวด์ สกอ. กรมโรงงาน</p>
+                        </div>
+                      </label>
+
+                      <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                        <input type="checkbox" id="env_factory3" checked class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                        <div>
+                          <span class="text-sm font-semibold text-slate-700">โรงงานจำพวกที่ 3 (พ.ร.บ.โรงงาน)</span>
+                          <p class="text-[11px] text-slate-400">ต้องมีรายงานความปลอดภัยประจำปี และตรวจสุขภาพเครื่องจักรรอบปี</p>
+                        </div>
+                      </label>
+
+                      <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                        <input type="checkbox" id="env_air" class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                        <div>
+                          <span class="text-sm font-semibold text-slate-700">ปล่องระบายอากาศ / ปล่อยไอเสีย</span>
+                          <p class="text-[11px] text-slate-400">ตรวจวัดปริมาณสารเจือปนทางอากาศจากปล่อง (ปีละ 2 ครั้ง)</p>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- กิจการเฉพาะทาง -->
+                  <div class="space-y-3 pt-3">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">กิจการเฉพาะทางและอาคารพิเศษ</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                        <input type="checkbox" id="spec_logistic" class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                        <div>
+                          <span class="text-sm font-semibold text-slate-700">ขนส่งสินค้า / โลจิสติกส์</span>
+                          <p class="text-[11px] text-slate-400">มาตรฐานการอบรมคนขับรถ ความปลอดภัยตู้สินค้า และการตรวจชั่วโมงขับ</p>
+                        </div>
+                      </label>
+
+                      <label class="flex items-start gap-3 p-3 border rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                        <input type="checkbox" id="spec_building" class="mt-1 text-brand-600 focus:ring-brand-500 rounded">
+                        <div>
+                          <span class="text-sm font-semibold text-slate-700">อาคารสูง / อาคารขนาดใหญ่พิเศษ</span>
+                          <p class="text-[11px] text-slate-400">ตรวจสอบอาคารประจำปีโดยผู้ตรวจสอบอาคารที่ได้รับใบอนุญาต</p>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BUTTON CONTROLS FOR WIZARD -->
+              <div class="mt-8 pt-6 border-t border-slate-200 flex items-center justify-between">
+                <button type="button" id="wizard-btn-prev" onclick="wizardPrev()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed">
+                  &larr; ย้อนกลับ
+                </button>
+                <div class="text-xs font-bold text-slate-400">
+                  หน้า <span id="wizard-current-step-label">1</span> / 5
+                </div>
+                <!-- Action button: Next or Evaluate -->
+                <button type="button" id="wizard-btn-next" onclick="wizardNext()" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-lg text-sm shadow-sm transition">
+                  ถัดไป &rarr;
+                </button>
+                <button type="button" id="wizard-btn-submit" onclick="evaluateLegalOnboarding()" class="px-6 py-2.5 bg-brand-700 hover:bg-brand-800 text-white font-semibold rounded-lg text-sm shadow-md transition hidden flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                  </svg>
+                  <span>ประเมินกฎหมายและแผนงาน</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- EVALUATION RESULTS VIEW (DYNAMICALY UPDATED ON SUBMIT) -->
+        <div id="legal-evaluation-container" class="space-y-8 hidden">
+          <!-- Notification: Success -->
+          <div class="bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-lg flex items-start gap-3 shadow-xs">
+            <svg class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+            <div>
+              <p class="text-sm font-bold text-emerald-800">การประเมินสำเร็จ!</p>
+              <p class="text-xs text-emerald-700">ระบบคัดกรองกฎหมายอัตโนมัติ (Smart Legal Register Engine) ได้อัปเดตข้อกำหนดตามกฎหมายความปลอดภัย จป. 2565 และจัดตารางแผนประจำปีเรียบร้อยแล้ว</p>
+            </div>
+          </div>
+
+          <!-- SUMMARY COMPLIANCE MATRIX -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 1. Required Safety Officers (จป.) -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+              <div class="flex items-center gap-2 mb-4">
+                <div class="p-2 bg-emerald-50 text-emerald-700 rounded-lg">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                  </svg>
+                </div>
+                <h4 class="font-prompt font-bold text-slate-800 text-sm">ข้อกำหนดบุคคลากรความปลอดภัย (จป.)</h4>
+              </div>
+
+              <div class="space-y-3" id="legal-jo-po-requirements">
+                <!-- Will be dynamically filled by Javascript -->
+              </div>
+            </div>
+
+            <!-- 2. Required Committees (คปอ.) -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+              <div class="flex items-center gap-2 mb-4">
+                <div class="p-2 bg-blue-50 text-blue-700 rounded-lg">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                </div>
+                <h4 class="font-prompt font-bold text-slate-800 text-sm">คณะกรรมการ คปอ.</h4>
+              </div>
+
+              <div class="space-y-3" id="legal-kor-por-or-requirements">
+                <!-- Will be dynamically filled by Javascript -->
+              </div>
+            </div>
+
+            <!-- 3. Applicable Safety Laws Count -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+              <div class="flex items-center gap-2 mb-4">
+                <div class="p-2 bg-amber-50 text-amber-700 rounded-lg">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253"/>
+                  </svg>
+                </div>
+                <h4 class="font-prompt font-bold text-slate-800 text-sm">กฎหมายและงานตรวจรับรองที่บังคับใช้</h4>
+              </div>
+
+              <div class="space-y-3" id="legal-machinery-laws-requirements">
+                <!-- Will be dynamically filled by Javascript -->
+              </div>
+            </div>
+          </div>
+
+          <!-- ANNUAL SAFETY MASTER PLAN (CALENDAR & TABLE VIEW) -->
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+            <div class="p-5 border-b border-slate-200 bg-slate-50/70 flex flex-col md:flex-row items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                  </svg>
+                  <h3 class="font-prompt font-bold text-base text-slate-800">แผนงานความปลอดภัยประจำปีอัตโนมัติ (Annual Safety Master Plan)</h3>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">สร้างขึ้นโดยประมวลผลความถี่ทางกฎหมายและการซ้อมดับเพลิง การตรวจวิเคราะห์สภาพแวดล้อม และการประชุม คปอ. รายเดือน</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="openAddTaskModal()" class="px-3.5 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition">
+                  <span>+ เพิ่มแผนงานภายนอก</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Calendar visual block representation -->
+            <div class="p-5 bg-slate-100 border-b border-slate-200">
+              <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-3">ภาพรวมรายไตรมาส (Quarterly Overview)</p>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div class="bg-white p-3 rounded-lg border border-slate-200">
+                  <span class="text-xs font-bold text-slate-400">ไตรมาส 1 (ม.ค. - มี.ค.)</span>
+                  <p class="text-lg font-bold text-emerald-600 font-prompt mt-1" id="q1-tasks-count">3 แผนงาน</p>
+                  <p class="text-[10px] text-slate-500 line-clamp-1">ประชุม คปอ., ซ้อมดับเพลิงแผนย่อย</p>
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-slate-200">
+                  <span class="text-xs font-bold text-slate-400">ไตรมาส 2 (เม.ย. - มิ.ย.)</span>
+                  <p class="text-lg font-bold text-blue-600 font-prompt mt-1" id="q2-tasks-count">2 แผนงาน</p>
+                  <p class="text-[10px] text-slate-500 line-clamp-1">ตรวจวัดสิ่งแวดล้อม แสง เสียง ความร้อน</p>
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-slate-200">
+                  <span class="text-xs font-bold text-slate-400">ไตรมาส 3 (ก.ค. - ก.ย.)</span>
+                  <p class="text-lg font-bold text-purple-600 font-prompt mt-1" id="q3-tasks-count">3 แผนงาน</p>
+                  <p class="text-[10px] text-slate-500 line-clamp-1">ตรวจรับรองระบบไฟฟ้า คป.1 ปจ.1</p>
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-slate-200">
+                  <span class="text-xs font-bold text-slate-400">ไตรมาส 4 (ต.ค. - ธ.ค.)</span>
+                  <p class="text-lg font-bold text-amber-600 font-prompt mt-1" id="q4-tasks-count">4 แผนงาน</p>
+                  <p class="text-[10px] text-slate-500 line-clamp-1">ซ้อมดับเพลิงแผนใหญ่ประจําปี ตรวจสุขภาพ</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Detailed Task List Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    <th class="p-3.5">เดือนที่ต้องปฏิบัติ</th>
+                    <th class="p-3.5">หัวข้อ / แผนงานความปลอดภัย</th>
+                    <th class="p-3.5">เป้าหมาย / พระราชบัญญัติบังคับใช้</th>
+                    <th class="p-3.5">ความถี่ตามกฎหมาย</th>
+                    <th class="p-3.5">ผู้รับผิดชอบ</th>
+                    <th class="p-3.5">สถานะ</th>
+                    <th class="p-3.5 text-center">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="master-plan-table-body" class="divide-y divide-slate-100 text-xs text-slate-600">
+                  <!-- Generated by Javascript dynamically based on inputs -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: QR SMART INSPECTION -->
+      <div id="tab-operations-inspection" class="tab-content hidden">
+        <div class="mb-6">
+          <span class="text-xs bg-emerald-100 text-emerald-800 font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">QR Code Smart Inspection</span>
+          <h2 class="text-2xl font-prompt font-bold text-slate-800 mt-2">ระบบสแกนตรวจสอบอุปกรณ์ความปลอดภัยอัจฉริยะ</h2>
+          <p class="text-sm text-slate-500">ติดสติกเกอร์ QR Code บนอุปกรณ์ต่างๆ (เช่น ถังดับเพลิง, รถยก, เครน, PPE) เพื่อสแกนตรวจแบบไร้กระดาษ ส่งข้อมูลตรงไปยังฐานข้อมูล จป. ทันที</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <!-- Left: Generating & Scanning Simulation -->
+          <div class="lg:col-span-1 space-y-6">
+            <!-- 1. Select Asset Card -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+              <h3 class="font-prompt font-bold text-slate-800 text-sm mb-3">จำลองการสร้าง QR Code และสแกนหน้างาน</h3>
+              
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">เลือกอุปกรณ์เพื่อจำลองการตรวจสอบ</label>
+                  <select id="inspection-asset-select" onchange="generateMockQRCode()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-1 focus:ring-emerald-500 outline-none">
+                    <option value="fire-ext-1">ถังดับเพลิง (รหัส: FE-01-A2)</option>
+                    <option value="forklift-1">รถยกดีเซล 3 ตัน (รหัส: FL-04-A)</option>
+                    <option value="crane-1">เครนเหนือศีรษะ 5 ตัน (รหัส: CR-02-B)</option>
+                    <option value="electric-room">ห้องควบคุมไฟฟ้าหลัก (รหัส: EE-RM-01)</option>
+                  </select>
+                </div>
+
+                <!-- QR Display Container -->
+                <div class="border border-slate-100 bg-slate-50 rounded-lg p-4 flex flex-col items-center justify-center text-center">
+                  <div class="bg-white p-3 rounded-lg shadow-sm border border-slate-200">
+                    <!-- SVG Mock QR Code -->
+                    <svg id="inspection-qr-svg" class="w-32 h-32" viewBox="0 0 100 100" fill="currentColor">
+                      <rect x="0" y="0" width="25" height="25" fill="#1e293b"/>
+                      <rect x="5" y="5" width="15" height="15" fill="#ffffff"/>
+                      <rect x="8" y="8" width="9" height="9" fill="#1e293b"/>
+                      <rect x="75" y="0" width="25" height="25" fill="#1e293b"/>
+                      <rect x="80" y="5" width="15" height="15" fill="#ffffff"/>
+                      <rect x="83" y="8" width="9" height="9" fill="#1e293b"/>
+                      <rect x="0" y="75" width="25" height="25" fill="#1e293b"/>
+                      <rect x="5" y="80" width="15" height="15" fill="#ffffff"/>
+                      <rect x="8" y="83" width="9" height="9" fill="#1e293b"/>
+                      <path d="M 35 10 h 5 v 5 h -5 z M 45 10 h 10 v 5 h -10 z M 60 10 h 5 v 10 h -5 z M 35 25 h 10 v 5 h -10 z M 55 25 h 5 v 5 h -5 z M 65 25 h 10 v 5 h -10 z" fill="#1e293b"/>
+                      <path d="M 10 35 h 5 v 10 h -5 z M 20 35 h 15 v 5 h -15 z M 40 35 h 10 v 10 h -10 z M 55 35 h 5 v 5 h -5 z M 70 35 h 15 v 5 h -15 z" fill="#1e293b"/>
+                      <path d="M 10 55 h 10 v 5 h -10 z M 25 55 h 5 v 10 h -5 z M 35 55 h 15 v 5 h -15 z M 55 55 h 10 v 5 h -10 z M 75 55 h 5 v 5 h -5 z M 85 55 h 5 v 15 h -5 z" fill="#1e293b"/>
+                      <path d="M 30 70 h 10 v 5 h -10 z M 45 70 h 15 v 5 h -15 z M 65 70 h 5 v 10 h -5 z M 75 70 h 10 v 5 h -10 z" fill="#1e293b"/>
+                    </svg>
+                  </div>
+                  <p class="text-[10px] text-slate-400 mt-2">สติกเกอร์ QR Code ประจำอุปกรณ์</p>
+                  <p class="text-xs font-bold text-slate-700 mt-1" id="inspection-asset-label">ถังดับเพลิงเคมีแห้ง FE-01-A2</p>
+                </div>
+
+                <!-- Simulated Scanning Button -->
+                <button onclick="simulateScanQR()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-sm shadow-xs transition flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                  </svg>
+                  <span>จำลองการสแกนผ่านมือถือ</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Middle & Right: Scanner Checklist Screen & History Log -->
+          <div class="lg:col-span-2 space-y-6">
+            <!-- Inspection Form (Shows when simulated scanned) -->
+            <div id="scanned-checklist-card" class="bg-white p-6 rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50/20 hidden">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+                  <span class="text-xs font-bold text-emerald-700 font-prompt">สแกนสำเร็จ: แบบฟอร์มตรวจเช็คอุปกรณ์</span>
+                </div>
+                <button onclick="closeChecklistForm()" class="text-slate-400 hover:text-slate-600 font-bold">&times;</button>
+              </div>
+
+              <div class="bg-white p-4 rounded-lg border border-slate-100 shadow-xs space-y-4">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <h4 class="font-bold text-sm text-slate-800" id="checklist-asset-name">ถังดับเพลิง FE-01-A2 (คลังสินค้าสำนักงาน)</h4>
+                    <p class="text-[11px] text-slate-500" id="checklist-asset-meta">ตรวจสอบล่าสุด: 1 เดือนที่แล้ว โดย จป. สมชาย</p>
+                  </div>
+                  <span class="text-xs bg-brand-100 text-brand-800 font-bold px-2 py-0.5 rounded">รอบตรวจ: ทุกเดือน</span>
+                </div>
+
+                <!-- Custom Dynamic Checklist Inputs -->
+                <form id="inspection-submit-form" onsubmit="event.preventDefault(); submitInspectionForm();">
+                  <div class="space-y-3 pt-2" id="dynamic-checklist-items">
+                    <!-- Loaded dynamically via JS -->
+                  </div>
+
+                  <!-- Comment and Status -->
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4 border-t border-slate-100">
+                    <div>
+                      <label class="block text-xs font-bold text-slate-600 mb-1">ผลการตรวจสอบ <span class="text-rose-500">*</span></label>
+                      <select id="inspection-result-status" onchange="toggleInspectionWarning()" class="w-full bg-slate-50 border border-slate-300 rounded p-1.5 text-xs">
+                        <option value="normal">ปกติ (Normal)</option>
+                        <option value="defective">ชำรุด / มีปัญหา (Defective)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-slate-600 mb-1">หมายเหตุ / ระบุจุดชำรุด</label>
+                      <input type="text" id="inspection-notes" placeholder="ระบุเพิ่มเติมที่พบบกพร่อง" class="w-full bg-slate-50 border border-slate-300 rounded p-1.5 text-xs">
+                    </div>
+                  </div>
+
+                  <!-- Real-time Email Alert Warning Banner -->
+                  <div id="inspection-email-warning" class="hidden mt-3 p-2 bg-red-50 border border-red-200 rounded text-[11px] text-red-600 flex items-center gap-1.5 animate-pulse">
+                    <svg class="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>ระบบจะส่งอีเมลแจ้งเตือนผู้ดูแลระบบ (จป. และช่างซ่อมบำรุง) โดยอัตโนมัติทันทีที่บันทึก!</span>
+                  </div>
+
+                  <div class="mt-4 flex justify-end gap-2">
+                    <button type="button" onclick="closeChecklistForm()" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded">ยกเลิก</button>
+                    <button type="submit" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded shadow-xs">บันทึกผลการตรวจสอบ</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Asset Inspection History Log -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="p-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                  </svg>
+                  <h3 class="font-prompt font-bold text-sm text-slate-800">ประวัติการสแกนตรวจสอบอุปกรณ์ (Inspection History Log)</h3>
+                </div>
+                <span class="text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full font-semibold">อัปเดตแบบเรียลไทม์</span>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                      <th class="p-3">วัน-เวลาตรวจ</th>
+                      <th class="p-3">รหัสอุปกรณ์</th>
+                      <th class="p-3">ประเภทอุปกรณ์</th>
+                      <th class="p-3">ผู้ตรวจเช็ค</th>
+                      <th class="p-3">รายละเอียดการตรวจสอบ</th>
+                      <th class="p-3">สถานะ</th>
+                      <th class="p-3">หมายเหตุ / การแจ้งซ่อม</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inspection-history-table" class="divide-y divide-slate-100 text-slate-600">
+                    <!-- Loaded dynamically via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: E-PERMIT TO WORK (PTW) -->
+      <div id="tab-operations-ptw" class="tab-content hidden">
+        <div class="mb-6">
+          <span class="text-xs bg-amber-100 text-amber-800 font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">Work Permit & Contractor Safety</span>
+          <h2 class="text-2xl font-prompt font-bold text-slate-800 mt-2">ระบบขออนุญาตทำงานความเสี่ยงสูงออนไลน์ (E-Permit to Work)</h2>
+          <p class="text-sm text-slate-500">จัดการควบคุมใบขออนุญาตเข้าปฏิบัติงานเสี่ยง (งานร้อน, งานที่สูง, งานอับอากาศ, งานระบบไฟฟ้า) และลงทะเบียนประวัติตรวจสอบความปลอดภัยผู้รับเหมาช่วง</p>
+        </div>
+
+        <!-- Permit Top Metrics -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+          <div class="bg-white p-4 rounded-lg border border-slate-200">
+            <span class="text-xs text-slate-400 font-semibold uppercase">คำขอใบอนุญาตทั้งหมด</span>
+            <p class="text-2xl font-bold font-prompt text-slate-800 mt-1">12 ฉบับ</p>
+          </div>
+          <div class="bg-white p-4 rounded-lg border border-slate-200">
+            <span class="text-xs text-amber-600 font-semibold uppercase">รอดำเนินการ (Pending)</span>
+            <p class="text-2xl font-bold font-prompt text-amber-600 mt-1" id="ptw-metric-pending">2 ฉบับ</p>
+          </div>
+          <div class="bg-white p-4 rounded-lg border border-slate-200">
+            <span class="text-xs text-emerald-600 font-semibold uppercase">อนุมัติใช้งาน (Active)</span>
+            <p class="text-2xl font-bold font-prompt text-emerald-600 mt-1" id="ptw-metric-active">5 ฉบับ</p>
+          </div>
+          <div class="bg-white p-4 rounded-lg border border-slate-200">
+            <span class="text-xs text-slate-400 font-semibold uppercase">ปิดงานสำเร็จ (Completed)</span>
+            <p class="text-2xl font-bold font-prompt text-slate-500 mt-1">5 ฉบับ</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Left: Apply for PTW Form -->
+          <div class="lg:col-span-1 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+              <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <h3 class="font-prompt font-bold text-slate-800 text-sm">ยื่นคำขออนุญาตทำงาน (Apply for PTW)</h3>
+            </div>
+
+            <form id="ptw-submit-form" onsubmit="event.preventDefault(); submitPTWRequest();" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">ประเภทงานความเสี่ยงสูง <span class="text-rose-500">*</span></label>
+                <select id="ptw-work-type" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-xs">
+                  <option value="Hot Work">งานร้อนและงานประกายไฟ (Hot Work)</option>
+                  <option value="Working at Heights">งานปฏิบัติการบนที่สูง (Working at Heights)</option>
+                  <option value="Confined Space">งานในพื้นที่อับอากาศ (Confined Space)</option>
+                  <option value="Electrical Work">งานบำรุงรักษาระบบไฟฟ้า (Electrical Work)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">สถานที่ปฏิบัติงาน (Area / Location)</label>
+                <input type="text" id="ptw-location" required value="พื้นที่ซ่อมแซมแผงไฟ คลังสินค้าอาคาร 3" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-xs">
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">บริษัทผู้รับเหมา</label>
+                  <input type="text" id="ptw-contractor" required value="บจก. เอ็นจิเนียริ่ง แอนด์ เซฟตี้ไทย" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-xs">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">จำนวนผู้ปฏิบัติงาน (คน)</label>
+                  <input type="number" id="ptw-worker-count" value="4" min="1" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-xs">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">วันที่เริ่มทำงาน</label>
+                  <input type="date" id="ptw-start-date" required class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-xs">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">เวลาปฏิบัติงาน (น.)</label>
+                  <input type="text" id="ptw-work-time" value="09:00 - 17:00" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-xs">
+                </div>
+              </div>
+
+              <div class="border border-amber-100 bg-amber-50/40 p-3 rounded-lg space-y-2">
+                <span class="text-[10px] font-bold text-amber-700 uppercase tracking-wide">ขั้นตอนควบคุมขั้นวิกฤต (Safety Controls Check):</span>
+                <div class="space-y-1 text-xs">
+                  <label class="flex items-center gap-2">
+                    <input type="checkbox" required checked class="rounded text-amber-600 focus:ring-amber-500">
+                    <span>พนักงานได้รับการอบรมความปลอดภัยเฉพาะทางแล้ว</span>
+                  </label>
+                  <label class="flex items-center gap-2">
+                    <input type="checkbox" required checked class="rounded text-amber-600 focus:ring-amber-500">
+                    <span>จัดเตรียมอุปกรณ์ป้องกันภัยส่วนบุคคล (PPE) ครบชุด</span>
+                  </label>
+                  <label class="flex items-center gap-2">
+                    <input type="checkbox" required class="rounded text-amber-600 focus:ring-amber-500">
+                    <span>ติดตั้งป้ายเตือนอันตรายและแผงกั้นจุดปลอดภัย</span>
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-2 bg-brand-700 hover:bg-brand-800 text-white font-semibold rounded text-xs shadow-xs transition">
+                ส่งขออนุมัติใบอนุญาต (Submit PTW)
+              </button>
+            </form>
+          </div>
+
+          <!-- Right: Active Permits Dashboard -->
+          <div class="lg:col-span-2 space-y-6">
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+              <div class="p-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                  </svg>
+                  <h3 class="font-prompt font-bold text-sm text-slate-800">ระบบติดตามและอนุมัติใบงาน (Active Permits Board)</h3>
+                </div>
+                <span class="text-xs bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full font-semibold">รองรับระดับสิทธิ์อนุมัติ 3 ลำดับ</span>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                      <th class="p-3">เลขใบงาน</th>
+                      <th class="p-3">ประเภทงาน</th>
+                      <th class="p-3">ผู้รับเหมา / สถานที่</th>
+                      <th class="p-3">วันที่เริ่มปฏิบัติงาน</th>
+                      <th class="p-3">ระดับขั้นตอนการอนุมัติ</th>
+                      <th class="p-3">สถานะ</th>
+                      <th class="p-3 text-center">การดำเนินการ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ptw-dashboard-table" class="divide-y divide-slate-100 text-slate-600">
+                    <!-- Loaded dynamically via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Pre-Registration of Contractor Safety Orientation -->
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+              <div class="p-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                  </svg>
+                  <h3 class="font-prompt font-bold text-sm text-slate-800">การอบรมเตรียมตัวล่วงหน้าสำหรับผู้รับเหมา (Contractor Safety Orientation)</h3>
+                </div>
+                <button onclick="addNewContractor()" class="text-xs text-brand-700 hover:text-brand-900 font-bold">+ ทะเบียนล่วงหน้า</button>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                      <th class="p-3">ชื่อ-นามสกุล</th>
+                      <th class="p-3">บริษัทต้นสังกัด</th>
+                      <th class="p-3">วันอบรมล่วงหน้า</th>
+                      <th class="p-3">ผลการทดสอบ</th>
+                      <th class="p-3">ใบอบรมหมดอายุ</th>
+                      <th class="p-3">สถานะตรวจประวัติ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="contractor-orientation-table" class="divide-y divide-slate-100 text-slate-600">
+                    <tr class="hover:bg-slate-50">
+                      <td class="p-3 font-semibold">นายมานะ การฝีมือ</td>
+                      <td class="p-3">บจก. เอ็นจิเนียริ่ง แอนด์ เซฟตี้ไทย</td>
+                      <td class="p-3">12 ต.ค. 2026</td>
+                      <td class="p-3 text-emerald-600 font-bold">95/100 (ผ่าน)</td>
+                      <td class="p-3">12 ต.ค. 2027</td>
+                      <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px] font-bold">ผ่านเกณฑ์</span></td>
+                    </tr>
+                    <tr class="hover:bg-slate-50">
+                      <td class="p-3 font-semibold">นายวิชัย ใจเที่ยง</td>
+                      <td class="p-3">บจก. เอ็นจิเนียริ่ง แอนด์ เซฟตี้ไทย</td>
+                      <td class="p-3">12 ต.ค. 2026</td>
+                      <td class="p-3 text-emerald-600 font-bold">90/100 (ผ่าน)</td>
+                      <td class="p-3">12 ต.ค. 2027</td>
+                      <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px] font-bold">ผ่านเกณฑ์</span></td>
+                    </tr>
+                    <tr class="hover:bg-slate-50">
+                      <td class="p-3 font-semibold">นายสมศักดิ์ ขยันงาน</td>
+                      <td class="p-3">หจก. บริการงานช่างด่วน</td>
+                      <td class="p-3">05 พ.ย. 2026</td>
+                      <td class="p-3 text-rose-600 font-bold">65/100 (ตก)</td>
+                      <td class="p-3">-</td>
+                      <td class="p-3"><span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded text-[10px] font-bold">รออบรมใหม่</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: JSA & INCIDENT TRACKING -->
+      <div id="tab-operations-incidents" class="tab-content hidden">
+        <div class="mb-6">
+          <span class="text-xs bg-rose-100 text-rose-800 font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">JSA, Incidents & Near Miss Analysis</span>
+          <h2 class="text-2xl font-prompt font-bold text-slate-800 mt-2">การแจ้งอุบัติเหตุ, เกือบเกิดอุบัติเหตุ และสภาพการณ์ที่ไม่ปลอดภัย</h2>
+          <p class="text-sm text-slate-500">รายงานเหตุและใช้ระบบปัญญาประดิษฐ์เพื่อช่วยประเมินสาเหตุรากเหง้า (Root Cause Analysis - RCA) ตามหลัก 5-Why วิเคราะห์ความปลอดภัยหน้างาน</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Left: Incident / Hazard Report Form -->
+          <div class="lg:col-span-1 bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+              <svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+              <h3 class="font-prompt font-bold text-slate-800 text-sm">บันทึกแจ้งเหตุ / จุดเสี่ยงอันตราย</h3>
+            </div>
+
+            <form id="incident-submit-form" onsubmit="event.preventDefault(); submitIncidentReport();" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">ประเภทรายการแจ้ง <span class="text-rose-500">*</span></label>
+                <select id="inc-type" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-xs">
+                  <option value="Near Miss">เกือบเกิดอุบัติเหตุ (Near Miss) - แนะนำ!</option>
+                  <option value="Unsafe Condition">สภาพการณ์ไม่ปลอดภัย (Unsafe Condition)</option>
+                  <option value="Unsafe Act">การกระทำที่ไม่ปลอดภัย (Unsafe Act)</option>
+                  <option value="Accident">อุบัติเหตุถึงขั้นบาดเจ็บ (Accident)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">หัวข้อเหตุการณ์ความไม่ปลอดภัย</label>
+                <input type="text" id="inc-title" required value="พบขวดตัวทำละลายสารเคมีเคมีรั่วซึมอยู่ข้างตู้ไฟฟ้าแรงสูง" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-xs">
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">แผนก / แฟคทอรี่</label>
+                  <select id="inc-dept" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-xs">
+                    <option value="Production">ฝ่ายผลิต (Production)</option>
+                    <option value="Warehouse">คลังสินค้า (Warehouse)</option>
+                    <option value="Maintenance">ซ่อมบำรุง (Maintenance)</option>
+                    <option value="Office">สำนักงานทั่วไป (Office)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">วันที่รายงาน</label>
+                  <input type="date" id="inc-date" required class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-xs">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">คำอธิบายเหตุการณ์โดยละเอียด (เพื่อให้ AI ช่วยวิเคราะห์ RCA)</label>
+                <textarea id="inc-description" rows="3" required class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-xs" placeholder="กรอกลำดับเหตุการณ์ เช่น ช่างติดตั้งสะพานไฟแล้วลืมปิดตู้ครอบ ประกอบกับพื้นเปียกน้ำทำให้พนักงานเกือบโดนไฟดูด"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded text-xs shadow-md transition">
+                ส่งบันทึกความปลอดภัย & วิเคราะห์ AI RCA
+              </button>
+            </form>
+          </div>
+
+          <!-- Middle & Right: JSA Editor and Incidents History Board with AI Root Cause Panel -->
+          <div class="lg:col-span-2 space-y-6">
+            <!-- AI Root Cause Analysis Result Panel (Expands upon submission) -->
+            <div id="ai-rca-result-card" class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white p-5 rounded-xl border border-indigo-500 shadow-md hidden">
+              <div class="flex items-center justify-between border-b border-indigo-500/50 pb-3 mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="p-1.5 bg-indigo-500/20 text-indigo-400 rounded-lg">
+                    <svg class="w-5 h-5 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                  </span>
+                  <div>
+                    <h4 class="font-prompt font-bold text-sm text-indigo-200">VisionSafe Real-time AI Root Cause Analysis (RCA)</h4>
+                    <p class="text-[10px] text-slate-300">ประมวลผลผ่านโมเดลปัญญาประดิษฐ์กฎระเบียบความปลอดภัยเชิงลึก</p>
+                  </div>
+                </div>
+                <button onclick="document.getElementById('ai-rca-result-card').classList.add('hidden')" class="text-slate-400 hover:text-white font-bold">&times;</button>
+              </div>
+
+              <div class="space-y-3.5 text-xs">
+                <div>
+                  <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">การระบุปัญหาเริ่มต้น (Identified Hazard Theme):</span>
+                  <p id="ai-rca-theme" class="text-yellow-400 font-semibold text-sm">ความเสี่ยงจากไฟฟ้ากระแสสลับสัมผัสพื้นเปียกชื้น</p>
+                </div>
+
+                <div class="bg-indigo-950/40 p-3 rounded-lg border border-indigo-500/20">
+                  <span class="text-[10px] text-indigo-300 font-bold uppercase tracking-wider block mb-1">โมเดลวิเคราะห์สาเหตุเชิงลึก 5-Why Analysis:</span>
+                  <ul class="space-y-1.5 list-none pl-0" id="ai-rca-5whys">
+                    <!-- Loaded dynamically via JS -->
+                  </ul>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="p-2 bg-emerald-500/10 border border-emerald-500/20 rounded">
+                    <span class="text-[10px] text-emerald-300 font-bold uppercase block">มาตรการแก้ไขชั่วคราว (Correction):</span>
+                    <p class="text-slate-200 mt-1" id="ai-rca-corrective">ตัดระบบจ่ายไฟจุดนั้น กั้นรั้วสีเหลือง-ดำรอบบริเวณทันที และเช็ดคราบเปียกชื้นให้เสร็จ</p>
+                  </div>
+                  <div class="p-2 bg-blue-500/10 border border-blue-500/20 rounded">
+                    <span class="text-[10px] text-blue-300 font-bold uppercase block">มาตรการเชิงป้องกันถาวร (Preventive):</span>
+                    <p class="text-slate-200 mt-1" id="ai-rca-preventive">ย้ายตู้จ่ายไฟหลักให้สูงขึ้นจากพื้น 1.5 เมตร และตรวจสอบซีลกันน้ำสม่ำเสมอในทุกสัปดาห์</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- List of reported incidents -->
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+              <div class="p-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                  </svg>
+                  <h3 class="font-prompt font-bold text-sm text-slate-800">บันทึกประวัติการรายงานอุบัติเหตุและเหตุเกือบเกิดอุบัติเหตุ</h3>
+                </div>
+                <span class="text-xs bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full font-bold">รอการประเมิน 1</span>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                      <th class="p-3">วันที่แจ้ง</th>
+                      <th class="p-3">ประเภทเหตุการณ์</th>
+                      <th class="p-3">แผนก</th>
+                      <th class="p-3">รายละเอียดความเสี่ยง</th>
+                      <th class="p-3">ความเสี่ยงหลัก (RCA)</th>
+                      <th class="p-3">การจัดการ</th>
+                      <th class="p-3">สถานะ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="incident-log-table-body" class="divide-y divide-slate-100 text-slate-600">
+                    <!-- Filled dynamically by Javascript -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Job Safety Analysis (JSA) templates visual card list -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <div class="flex items-center gap-2">
+                  <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                  </svg>
+                  <h3 class="font-prompt font-bold text-sm text-slate-800">ฐานข้อมูลวิเคราะห์ความปลอดภัยของงาน (Job Safety Analysis - JSA Templates)</h3>
+                </div>
+                <button onclick="createNewJSA()" class="text-xs text-indigo-600 font-bold hover:underline">+ สร้าง JSA ใหม่</button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="border rounded-lg p-3 hover:border-indigo-400 transition cursor-pointer">
+                  <div class="flex justify-between items-start">
+                    <span class="text-[10px] bg-red-100 text-red-800 font-bold px-2 py-0.5 rounded">งานร้อน</span>
+                    <span class="text-xs text-slate-400">รหัส JSA-HW-01</span>
+                  </div>
+                  <h4 class="font-bold text-xs text-slate-800 mt-2">งานเชื่อมและเจียรท่อน้ำยาหล่อเย็น</h4>
+                  <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">อันตรายหลัก: สะเก็ดไฟกระเด็นโดนวัสดุไวไฟ / แสงอินฟราเรดเข้าตา</p>
+                  <div class="mt-2.5 pt-2 border-t text-[10px] text-slate-400 flex justify-between">
+                    <span>ขั้นตอนงาน: 4 ขั้นตอน</span>
+                    <span class="text-indigo-600 font-bold">เปิดใช้งานแล้ว</span>
+                  </div>
+                </div>
+
+                <div class="border rounded-lg p-3 hover:border-indigo-400 transition cursor-pointer">
+                  <div class="flex justify-between items-start">
+                    <span class="text-[10px] bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded">งานที่สูง</span>
+                    <span class="text-xs text-slate-400">รหัส JSA-WAH-04</span>
+                  </div>
+                  <h4 class="font-bold text-xs text-slate-800 mt-2">งานขึ้นตั้งนั่งร้านซ่อมท่อลมหลังคาชั้น 2</h4>
+                  <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">อันตรายหลัก: พลัดตกจากนั่งร้านที่ไม่ได้ยึดโยง / อุปกรณ์หล่นทับหัวหน้างานด้านล่าง</p>
+                  <div class="mt-2.5 pt-2 border-t text-[10px] text-slate-400 flex justify-between">
+                    <span>ขั้นตอนงาน: 5 ขั้นตอน</span>
+                    <span class="text-indigo-600 font-bold">เปิดใช้งานแล้ว</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: TRAINING LMS & MATRIX -->
+      <div id="tab-operations-training" class="tab-content hidden">
+        <div class="mb-6">
+          <span class="text-xs bg-indigo-100 text-indigo-800 font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">Safety LMS & Training Matrix</span>
+          <h2 class="text-2xl font-prompt font-bold text-slate-800 mt-2">ระบบจัดการการเรียนรู้ความปลอดภัยและเมทริกซ์การฝึกอบรม (LMS & Training Matrix)</h2>
+          <p class="text-sm text-slate-500">ติดตามประวัติการฝึกอบรม ตารางทักษะความรู้รายตำแหน่ง และการตรวจแจ้งเตือนใบอนุญาตหรือใบรับรอง (Certificate) ที่ใกล้หมดอายุอัตโนมัติ</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          <!-- Quick Certification Stats Widget -->
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
+            <div>
+              <span class="text-xs text-slate-400 font-bold">อัตราความสอดคล้องการฝึกอบรม (Compliance Rate)</span>
+              <p class="text-3xl font-bold font-prompt text-emerald-600 mt-1">92.5%</p>
+            </div>
+            <div class="w-12 h-12 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-600 font-bold text-xs">
+              92%
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
+            <div>
+              <span class="text-xs text-slate-400 font-bold">ใบรับรองหมดอายุด่วน (Expiring Certification)</span>
+              <p class="text-3xl font-bold font-prompt text-rose-500 mt-1">2 คน</p>
+            </div>
+            <div class="w-12 h-12 bg-rose-50 rounded-full flex items-center justify-center text-rose-600">
+              ⚠️
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
+            <div>
+              <span class="text-xs text-slate-400 font-bold">จำนวนบุคลากรที่อยู่ระหว่างการเรียนรู้</span>
+              <p class="text-3xl font-bold font-prompt text-blue-600 mt-1">14 คน</p>
+            </div>
+            <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center text-blue-600 font-bold text-xs">
+              Active
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mb-8">
+          <div class="p-5 border-b border-slate-200 bg-slate-50/70 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div>
+              <h3 class="font-prompt font-bold text-base text-slate-800">ตารางตรวจสอบความสามารถการทำงานปลอดภัยแยกรายตำแหน่ง (Training Matrix Board)</h3>
+              <p class="text-xs text-slate-500 mt-1">แสดงสถานะใบรับรองการอบรมความปลอดภัยภาคบังคับตามกฎหมายไทย</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="registerEmployeeToMatrix()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition">
+                + เพิ่มพนักงานใน Matrix
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                  <th class="p-4">พนักงาน (ชื่อ-นามสกุล)</th>
+                  <th class="p-4">ตำแหน่งงาน</th>
+                  <th class="p-4 text-center">หลักสูตร จป.หัวหน้างาน (12 ชม.)</th>
+                  <th class="p-4 text-center">อบรมดับเพลิงขั้นต้น (6 ชม.)</th>
+                  <th class="p-4 text-center">ซ้อมอพยพหนีไฟประจำปี</th>
+                  <th class="p-4 text-center">การปฏิบัติงานในที่สูง</th>
+                  <th class="p-4 text-center">การเข้าที่อับอากาศ</th>
+                </tr>
+              </thead>
+              <tbody id="training-matrix-table-body" class="divide-y divide-slate-100 text-slate-600">
+                <!-- Dynamic Content via Javascript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: AI HAZARD DETECTION (PHOTO ANALYZER) -->
+      <div id="tab-ai-hazard" class="tab-content hidden">
+        <div class="mb-6">
+          <span class="text-xs bg-blue-100 text-blue-800 font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">AI Computer Vision (Simulation)</span>
+          <h2 class="text-2xl font-prompt font-bold text-slate-800 mt-2">AI Hazard Detection: ระบบตรวจจับและประเมินพฤติกรรมเสี่ยงจากภาพถ่าย</h2>
+          <p class="text-sm text-slate-500">พนักงานอัปโหลดรูปภาพหน้างานที่น่าสงสัยว่าไม่ปลอดภัย เพื่อให้ระบบปัญญาประดิษฐ์ประมวลผลความเสี่ยง ชี้จุดไม่ผ่านกฎหมาย และเสนอแนะวิธีแก้ไขเบื้องต้น</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- Left side: Choose Scenario Image -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+              <h3 class="font-prompt font-bold text-slate-800 text-sm mb-1">เลือกภาพจำลองสภาพการณ์เพื่อทดสอบวิเคราะห์:</h3>
+              
+              <div class="grid grid-cols-3 gap-3">
+                <button onclick="analyzeHazardPreset(1)" class="border rounded-lg p-2 hover:border-blue-500 hover:bg-blue-50/20 text-center transition flex flex-col items-center">
+                  <div class="w-full h-16 bg-slate-100 rounded mb-1 flex items-center justify-center text-xl">🔌💧</div>
+                  <span class="text-[10px] font-semibold text-slate-700">สายไฟพาดพื้นเปียก</span>
+                </button>
+                <button onclick="analyzeHazardPreset(2)" class="border rounded-lg p-2 hover:border-blue-500 hover:bg-blue-50/20 text-center transition flex flex-col items-center">
+                  <div class="w-full h-16 bg-slate-100 rounded mb-1 flex items-center justify-center text-xl">🧗‍♂️🏗️</div>
+                  <span class="text-[10px] font-semibold text-slate-700">ปีนบันไดไร้สายรัด</span>
+                </button>
+                <button onclick="analyzeHazardPreset(3)" class="border rounded-lg p-2 hover:border-blue-500 hover:bg-blue-50/20 text-center transition flex flex-col items-center">
+                  <div class="w-full h-16 bg-slate-100 rounded mb-1 flex items-center justify-center text-xl">📦🚪</div>
+                  <span class="text-[10px] font-semibold text-slate-700">กล่องบังทางหนีไฟ</span>
+                </button>
+              </div>
+
+              <div class="border-2 border-dashed border-slate-300 rounded-lg p-6 text-center hover:border-blue-500 transition cursor-pointer relative bg-slate-50/50">
+                <input type="file" id="ai-hazard-upload" onchange="handleHazardFile(this)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                <svg class="w-8 h-8 text-slate-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span class="text-xs font-semibold text-blue-600 block hover:underline">หรือคลิกเพื่ออัปโหลดภาพจากโทรศัพท์มือถือ</span>
+                <span class="text-[10px] text-slate-400 block mt-1">รองรับไฟล์ JPG, PNG ขนาดสูงสุด 5MB</span>
+              </div>
+            </div>
+
+            <!-- Visualization of selected Image -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden flex flex-col items-center">
+              <span class="absolute top-3 left-3 bg-slate-900/80 text-white text-[10px] font-bold px-2 py-0.5 rounded z-10">ภาพที่ใช้วิเคราะห์ (Image Feed)</span>
+              
+              <!-- Simulated analysis canvas overlay box -->
+              <div class="relative w-full max-w-sm h-64 border rounded bg-slate-100 flex items-center justify-center mt-4">
+                <div id="ai-visual-placeholder" class="text-slate-400 text-center flex flex-col items-center px-4">
+                  <span class="text-4xl mb-2">📸</span>
+                  <p class="text-xs">กรุณาเลือกภาพด้านบนเพื่อทดสอบการตรวจจับ</p>
+                </div>
+
+                <!-- Interactive bounding box markup -->
+                <div id="ai-bbox-overlay" class="absolute hidden border-2 border-red-500 bg-red-500/10 rounded-sm">
+                  <span class="absolute -top-5 left-0 bg-red-500 text-white text-[9px] font-bold px-1 rounded uppercase whitespace-nowrap" id="ai-bbox-label">RISK DETECTED</span>
+                </div>
+
+                <img id="ai-photo-preview" class="w-full h-full object-contain hidden" src="" alt="Hazard preview">
+              </div>
+            </div>
+          </div>
+
+          <!-- Right side: AI Detailed Breakdown -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm min-h-[420px] flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-3 border-b border-slate-100 pb-3 mb-4">
+                  <div class="p-2 bg-blue-50 text-blue-700 rounded-lg">
+                    <svg class="w-5 h-5 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="font-prompt font-bold text-sm text-slate-800">รายงานการตรวจจับโดยระบบ VisionSafe Core AI</h3>
+                    <p class="text-[11px] text-slate-400">ประมวลผลจำลองทันทีบนเบราว์เซอร์</p>
+                  </div>
+                </div>
+
+                <div id="ai-hazard-output" class="space-y-4 text-xs">
+                  <div class="text-center py-12 text-slate-400">
+                    <svg class="w-12 h-12 mx-auto mb-2 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                    <p>ระบบกำลังสแตนด์บาย... กรุณาเลือกสภาพการณ์ไม่ปลอดภัยข้างต้น เพื่อทดสอบระบบ AI</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Extra actions inside report -->
+              <div id="ai-hazard-actions" class="border-t border-slate-100 pt-4 mt-4 flex justify-between hidden">
+                <span class="text-[10px] text-slate-400">วิเคราะห์ตรวจจับเสร็จสิ้น • รหัส AI_VIS_9924</span>
+                <button onclick="transferToIncidentLog()" class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded shadow-xs flex items-center gap-1 transition">
+                  ⚠️ <span>ส่งข้อมูลนี้เข้า Incident Log ทันที</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 7: AI LAW CHATBOT -->
+      <div id="tab-ai-assistant" class="tab-content hidden">
+        <div class="mb-6">
+          <span class="text-xs bg-purple-100 text-purple-800 font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">Thai EHS GPT Assistant</span>
+          <h2 class="text-2xl font-prompt font-bold text-slate-800 mt-2">ผู้ช่วยอัจฉริยะตอบคำถามกฎหมายและมาตรฐาน ISO 45001</h2>
+          <p class="text-sm text-slate-500">สอบถามปัญญาประดิษฐ์ที่ถูกปรับแต่งด้วยกฎหมายสิ่งแวดล้อม ความปลอดภัย และชีวอนามัยของไทย ร่างนโยบาย และแนวทางปฏิบัติ (SOP) ได้ทันที</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          <!-- Suggested Prompts Sidebar -->
+          <div class="lg:col-span-1 bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+            <h4 class="font-prompt font-bold text-xs text-slate-400 uppercase tracking-wider">หัวข้อกฎหมายและ SOP ที่พบบ่อย:</h4>
+            
+            <button onclick="askChatbot('ขอเกณฑ์การจัดตั้งคณะกรรมการความปลอดภัย (คปอ.) ตามกฎกระทรวงฉบับล่าสุด 2565')" class="w-full text-left p-2.5 rounded bg-slate-50 border border-slate-200 hover:border-purple-300 hover:bg-purple-50/20 text-xs text-slate-600 font-semibold transition">
+              📋 เกณฑ์สัดส่วน คปอ. ตามกฎหมายปี 2565
+            </button>
+            <button onclick="askChatbot('ร่างขั้นตอนปฏิบัติงานมาตรฐาน (SOP) สำหรับการทำงานในที่อับอากาศ')" class="w-full text-left p-2.5 rounded bg-slate-50 border border-slate-200 hover:border-purple-300 hover:bg-purple-50/20 text-xs text-slate-600 font-semibold transition">
+              📝 ร่าง SOP งานอับอากาศอย่างย่อ
+            </button>
+            <button onclick="askChatbot('รอบการตรวจสภาพและใบรับรอง ปจ.1 สำหรับปั้นจั่นเหนือศีรษะขนาด 10 ตัน')" class="w-full text-left p-2.5 rounded bg-slate-50 border border-slate-200 hover:border-purple-300 hover:bg-purple-50/20 text-xs text-slate-600 font-semibold transition">
+              🏗️ รอบตรวจรับรอง ปจ.1 ของปั้นจั่น
+            </button>
+            <button onclick="askChatbot('ขอสรุปพ.ร.บ.ส่งเสริมและรักษาคุณภาพสิ่งแวดล้อมแห่งชาติ เกี่ยวกับรายงาน EIA')" class="w-full text-left p-2.5 rounded bg-slate-50 border border-slate-200 hover:border-purple-300 hover:bg-purple-50/20 text-xs text-slate-600 font-semibold transition">
+              🌱 สรุปข้อบังคับจัดทำรายงาน EIA
+            </button>
+          </div>
+
+          <!-- Chat area -->
+          <div class="lg:col-span-3 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col h-[520px] overflow-hidden">
+            <!-- Chat Head -->
+            <div class="p-3 bg-purple-950 text-white flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs font-bold font-prompt text-purple-200">VisionSafe EHS Law AI Chatbot Online</span>
+              </div>
+              <span class="text-[10px] text-purple-300 font-bold bg-purple-900 px-2 py-0.5 rounded">ISO 45001 & Thai Laws</span>
+            </div>
+
+            <!-- Messages Stream -->
+            <div id="chatbot-stream" class="flex-grow p-4 overflow-y-auto space-y-4 custom-scrollbar text-xs">
+              <!-- Default Greeting -->
+              <div class="flex items-start gap-2.5 max-w-[85%]">
+                <div class="p-2 bg-purple-100 text-purple-700 rounded-full shrink-0 font-bold">🤖</div>
+                <div class="bg-slate-100 p-3 rounded-lg text-slate-700">
+                  <p class="font-bold mb-1 text-slate-900">สวัสดีครับ ผมคือผู้ช่วยอัจฉริยะด้านกฎหมาย EHS ประเทศไทย</p>
+                  <p class="leading-relaxed">คุณต้องการให้ผมช่วยเหลือเรื่องอะไรในวันนี้ครับ? เช่น สอบถามเกณฑ์กฎหมายหม้อไอน้ำ, ตรวจสอบไฟฟ้า, หรือให้ผมช่วยร่างระเบียบความปลอดภัยตามหลัก ISO 45001</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Input area -->
+            <div class="p-3 border-t border-slate-100 bg-slate-50 flex gap-2">
+              <input type="text" id="chatbot-input" onkeypress="if(event.key === 'Enter') sendChatbotMessage();" placeholder="พิมพ์คำถามข้อกฎหมายหรือพิมพ์ให้ร่าง SOP ที่นี่..." class="flex-grow bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-purple-500 outline-none">
+              <button onclick="sendChatbotMessage()" class="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white font-semibold rounded-lg text-xs shadow-xs transition">
+                ส่งคำถาม
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 8: PREDICTIVE SAFETY ANALYTICS -->
+      <div id="tab-ai-predictive" class="tab-content hidden">
+        <div class="mb-6">
+          <span class="text-xs bg-rose-100 text-rose-800 font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">Predictive Safety AI Engine</span>
+          <h2 class="text-2xl font-prompt font-bold text-slate-800 mt-2">Predictive Safety Analytics Dashboard (การวิเคราะห์เชิงคาดการณ์อัตราอุบัติเหตุ)</h2>
+          <p class="text-sm text-slate-500">ประเมินประวัติสภาพการณ์ที่ไม่ปลอดภัย, อุปกรณ์ที่ไม่พร้อมใช้งาน, และพฤติกรรมเสี่ยงเพื่อพยากรณ์ล่วงหน้าว่าแผนกใดมีความเสี่ยงสูงสุดต่อความประมาทเลินเล่อ</p>
+        </div>
+
+        <!-- Predictive Cards Group -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-xs text-slate-400 font-semibold block">ดัชนีคะแนนพยากรณ์ความปลอดภัย (Safety Index)</span>
+            <p class="text-2xl font-bold text-emerald-600 mt-1">94.8 / 100</p>
+            <span class="text-[10px] text-emerald-600 font-bold block mt-1">↑ ปลอดภัยเพิ่มขึ้น 0.8% จากสัปดาห์ก่อน</span>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-xs text-slate-400 font-semibold block">จุดพยากรณ์วิกฤตความเสี่ยง (Top Risk Hotspot)</span>
+            <p class="text-xl font-bold text-rose-600 mt-1">คลังสินค้าอาคาร 3</p>
+            <span class="text-[10px] text-slate-400 block mt-1">เหตุจากการวางสิ่งกีดขวางในเลนรถยก</span>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-xs text-slate-400 font-semibold block">เวลาเสี่ยงสูงสุดที่มักเกิด Near Miss</span>
+            <p class="text-xl font-bold text-amber-600 mt-1">14:00 - 16:30 น.</p>
+            <span class="text-[10px] text-slate-400 block mt-1">เหตุจากอาการเหนื่อยล้าของกะช่วงบ่าย</span>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-xs text-slate-400 font-semibold block">ความพร้อมรับการตรวจสอบ (Audit Readiness)</span>
+            <p class="text-2xl font-bold text-blue-600 mt-1">98.2%</p>
+            <span class="text-[10px] text-blue-600 font-bold block mt-1">เอกสารและรายงาน สอ. ครบถ้วน</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Department Risk Score Chart -->
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h3 class="font-prompt font-bold text-sm text-slate-800 mb-3">ดัชนีคาดการณ์ความเสี่ยงแยกตามแผนก (Department Predictive Risk Index)</h3>
+            <div class="h-64 relative">
+              <canvas id="pred-risk-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Common Hazard Hunt Category Distribution -->
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h3 class="font-prompt font-bold text-sm text-slate-800 mb-3">สถิติประเภทจุดเสี่ยงที่พบบ่อยสะสมรอบปี (Hazard Theme Frequency)</h3>
+            <div class="h-64 relative">
+              <canvas id="pred-hazard-types-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 9: GAMIFICATION & SAFETY CULTURE -->
+      <div id="tab-ai-gamification" class="tab-content hidden">
+        <div class="mb-6">
+          <span class="text-xs bg-amber-100 text-amber-800 font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">Gamification & Safety Culture</span>
+          <h2 class="text-2xl font-prompt font-bold text-slate-800 mt-2">ระบบคะแนนวัฒนธรรมความปลอดภัยประจำปี (Safety Point Hunt)</h2>
+          <p class="text-sm text-slate-500">กระตุ้นพนักงานให้มีส่วนร่วมในการรายงานจุดอับสายตาและสแกนสิ่งอันตราย (Hazard Hunt) เพื่อรับคะแนนความปลอดภัยสะสมแลกรางวัลพิเศษ</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Left: Profile point summary and leaderboards -->
+          <div class="space-y-6">
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-center">
+              <span class="text-xs text-slate-400 font-bold">ยอดคะแนนส่วนบุคคลสะสมของคุณ</span>
+              <p class="text-4xl font-bold text-brand-600 font-prompt my-2" id="gamification-point-label">450</p>
+              <p class="text-xs text-slate-500">คุณสามารถใช้คะแนนเพื่อแลกรับรางวัลในแคตตาล็อกร้านค้าของบริษัท</p>
+              
+              <!-- Hunt reporting quick trigger -->
+              <div class="mt-4 pt-4 border-t border-slate-100">
+                <button onclick="switchTab('operations-incidents')" class="w-full py-2 bg-yellow-500 hover:bg-yellow-600 text-slate-900 font-bold text-xs rounded shadow-xs transition">
+                  🎯 รายงานความปลอดภัย (รับ 50 คะแนนทันที)
+                </button>
+              </div>
+            </div>
+
+            <!-- Leaderboard Card -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+              <h4 class="font-prompt font-bold text-sm text-slate-800 mb-3">ตารางผู้นำวัฒนธรรมความปลอดภัย (Safety Leaderboard)</h4>
+              <div class="space-y-3.5 text-xs">
+                <div class="flex items-center justify-between border-b pb-2">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-amber-500">🥇 อันดับ 1</span>
+                    <span class="font-semibold">คุณนารี คลังสินค้า</span>
+                  </div>
+                  <span class="font-bold">1,250 pts</span>
+                </div>
+                <div class="flex items-center justify-between border-b pb-2">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-slate-400">🥈 อันดับ 2</span>
+                    <span class="font-semibold">ช่างสมเกียรติ ฝ่ายซ่อมบำรุง</span>
+                  </div>
+                  <span class="font-bold">950 pts</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-amber-700">🥉 อันดับ 3</span>
+                    <span class="font-semibold">คุณมานะ วิศวกรรมไฟฟ้า</span>
+                  </div>
+                  <span class="font-bold">800 pts</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Rewards Shop -->
+          <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h4 class="font-prompt font-bold text-slate-800 text-sm mb-4">ร้านค้ารางวัลความปลอดภัย (Safety Culture Rewards Catalog)</h4>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Item 1 -->
+              <div class="border rounded-lg p-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="text-3xl">☕</span>
+                  <div>
+                    <h5 class="font-bold text-xs">บัตรกำนัล Starbucks 100 บาท</h5>
+                    <p class="text-[10px] text-slate-400">คูปองอิเล็กทรอนิกส์แลกสินค้า</p>
+                    <span class="text-xs text-amber-600 font-bold block mt-1">ใช้คะแนน: 200 คะแนน</span>
+                  </div>
+                </div>
+                <button onclick="redeemPoints(200, 'บัตรกำนัล Starbucks')" class="px-3 py-1 bg-brand-600 hover:bg-brand-700 text-white font-bold text-[10px] rounded transition">แลกรับ</button>
+              </div>
+
+              <!-- Item 2 -->
+              <div class="border rounded-lg p-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="text-3xl">🥾</span>
+                  <div>
+                    <h5 class="font-bold text-xs">รองเท้าเซฟตี้คุณภาพสูง (เกรดวิชาชีพ)</h5>
+                    <p class="text-[10px] text-slate-400">ขนาด 38-44 ป้องกันแรงกระแทก</p>
+                    <span class="text-xs text-amber-600 font-bold block mt-1">ใช้คะแนน: 600 คะแนน</span>
+                  </div>
+                </div>
+                <button onclick="redeemPoints(600, 'รองเท้าเซฟตี้')" class="px-3 py-1 bg-brand-600 hover:bg-brand-700 text-white font-bold text-[10px] rounded transition">แลกรับ</button>
+              </div>
+
+              <!-- Item 3 -->
+              <div class="border rounded-lg p-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="text-3xl">🔋</span>
+                  <div>
+                    <h5 class="font-bold text-xs">พาวเวอร์แบงก์ความจุสูง 10,000mAh</h5>
+                    <p class="text-[10px] text-slate-400">รองรับระบบชาร์จเร็วหน้างาน</p>
+                    <span class="text-xs text-amber-600 font-bold block mt-1">ใช้คะแนน: 350 คะแนน</span>
+                  </div>
+                </div>
+                <button onclick="redeemPoints(350, 'พาวเวอร์แบงก์')" class="px-3 py-1 bg-brand-600 hover:bg-brand-700 text-white font-bold text-[10px] rounded transition">แลกรับ</button>
+              </div>
+
+              <!-- Item 4 -->
+              <div class="border rounded-lg p-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="text-3xl">👕</span>
+                  <div>
+                    <h5 class="font-bold text-xs">เสื้อโปโล VisionSafe EHS Champion</h5>
+                    <p class="text-[10px] text-slate-400">เสื้อกีฬาเนื้อผ้าระบายอากาศได้ดี</p>
+                    <span class="text-xs text-amber-600 font-bold block mt-1">ใช้คะแนน: 150 คะแนน</span>
+                  </div>
+                </div>
+                <button onclick="redeemPoints(150, 'เสื้อโปโล')" class="px-3 py-1 bg-brand-600 hover:bg-brand-700 text-white font-bold text-[10px] rounded transition">แลกรับ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 10: AUTO-COMPLIANCE & AUDIT REPORT -->
+      <div id="tab-ai-reports" class="tab-content hidden">
+        <div class="mb-6">
+          <span class="text-xs bg-teal-100 text-teal-800 font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">Auto-Compliance Documentation</span>
+          <h2 class="text-2xl font-prompt font-bold text-slate-800 mt-2">Auto-Compliance & ISO 45001 Report Engine</h2>
+          <p class="text-sm text-slate-500">คลิกปุ่มสรุปส่งรายงานความสอดคล้องทางกฎหมายที่ได้รับการกรอกข้อมูลให้ล่วงหน้า (สอ.1, สป.1 และรายงาน จป.) หรือพร้อมประเมินตนเองตามเกณฑ์มาตรฐานสากล ISO 45001</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Report Doc Card 1 -->
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded uppercase">แบบรายงาน สอ.1</span>
+              <h4 class="font-prompt font-bold text-sm text-slate-800 mt-2">แบบรายงานการแจ้งการครอบครองสารเคมีอันตรายประจำปี</h4>
+              <p class="text-xs text-slate-500 mt-1">ดึงข้อมูลสารเคมีอันตรายทั้งหมดที่ระบบเลือกประเมินเพื่อกรอกข้อมูลสรุปความปลอดภัยพร้อมยื่นราชการ</p>
+            </div>
+            <button onclick="previewDocument('สอ.1')" class="w-full mt-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs rounded transition text-center">
+              แสดงภาพตัวอย่างเอกสารสรุป (Preview Form)
+            </button>
+          </div>
+
+          <!-- Report Doc Card 2 -->
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded uppercase">แบบรายงานการปฏิบัติงาน จป.</span>
+              <h4 class="font-prompt font-bold text-sm text-slate-800 mt-2">รายงานสรุปการตรวจและสถิติอุบัติเหตุรายไตรมาสสำหรับราชการ</h4>
+              <p class="text-xs text-slate-500 mt-1">รวบรวมข้อมูลจากการตรวจสอบ QR Smart Inspection และเหตุ Incident / Near Miss ในระบบอัตโนมัติ</p>
+            </div>
+            <button onclick="previewDocument('รายงานการดำเนินงาน จป.วิชาชีพ')" class="w-full mt-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs rounded transition text-center">
+              แสดงภาพตัวอย่างเอกสารสรุป (Preview Form)
+            </button>
+          </div>
+
+          <!-- Report Doc Card 3 -->
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] bg-purple-100 text-purple-800 font-bold px-2 py-0.5 rounded uppercase">ISO 45001 Standard Audit</span>
+              <h4 class="font-prompt font-bold text-sm text-slate-800 mt-2">แบบประเมินตรวจสอบความพร้อมมาตรฐานความปลอดภัยสากล ISO 45001</h4>
+              <p class="text-xs text-slate-500 mt-1">ตรวจสอบความครบถ้วนตามหลักเกณฑ์นโยบาย, การระบุอันตราย และการประชุมทบทวนทบทวนฝ่ายบริหาร</p>
+            </div>
+            <button onclick="previewDocument('ISO 45001 Checksheet')" class="w-full mt-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs rounded transition text-center">
+              แสดงภาพตัวอย่างเอกสารสรุป (Preview Form)
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- DOCUMENT PREVIEW MODAL -->
+  <div id="document-preview-modal" class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <!-- Header -->
+      <div class="p-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+        <h4 class="font-prompt font-bold text-slate-800 flex items-center gap-2">
+          📄 <span id="modal-document-title">แบบรายงานตัวอย่าง</span>
+        </h4>
+        <button onclick="closeDocumentPreview()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+      </div>
+      <!-- Body -->
+      <div class="p-6 overflow-y-auto space-y-4 text-xs leading-relaxed custom-scrollbar flex-grow" id="modal-document-body">
+        <!-- Load template report dynamically -->
+      </div>
+      <!-- Footer -->
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-between">
+        <span class="text-[10px] text-slate-400 flex items-center">พิมพ์/ส่งต่อเอกสารสิทธิ์เข้าสู่ส่วนงานที่เกี่ยวข้องแล้ว</span>
+        <div class="flex gap-2">
+          <button onclick="closeDocumentPreview()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded text-xs">ปิดหน้าต่าง</button>
+          <button onclick="alert('เอกสารถูกดาวน์โหลดแล้ว (Simulated)')" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded text-xs">พิมพ์รายงาน / PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 text-center py-4 px-4 text-xs border-t border-slate-800 mt-auto">
+    <p>© 2026 VisionSafe Technologies Co., Ltd. สงวนลิขสิทธิ์ความปลอดภัยและชีวอนามัยในที่ทำงาน</p>
+  </footer>
+
+  <!-- PLATFORM CORE LOGIC JavaScript -->
+  <script>
+    // --- GLOBAL STATE ---
+    let companyProfile = {
+      name: "บริษัท บิลเดอร์ความปลอดภัยไทย จำกัด",
+      type: "ltd",
+      businessType: "ac2",
+      totalEmployees: 120,
+      foreignWorkers: 15,
+      contractors: 25,
+      shifts: "1"
+    };
+
+    let selectedMachinery = ["m_boiler", "m_crane", "m_forklift", "m_height", "m_electrical"];
+    let selectedChemicals = ["c_hazard", "c_noise", "c_dust"];
+    let selectedEnvironment = ["env_waste", "env_factory3"];
+
+    let userRole = "officer";
+    let userSafetyScore = 450;
+    let wizardCurrentStep = 1;
+
+    // Preset tasks for annual plan (Monthly Tasks)
+    let masterPlanTasks = [];
+
+    // Pending PTW count
+    let pendingPTWsCount = 2;
+
+    // Simulated Incidents Database
+    let incidentsList = [
+      {
+        id: "INC-2026-001",
+        date: "2026-11-20",
+        type: "Near Miss",
+        dept: "Warehouse",
+        title: "พบน้ำมันหล่อลื่นหยดนองเลนวิ่งของรถยกโฟล์คลิฟต์",
+        theme: "จุดเสี่ยงการลื่นล้มและรถยกเสียหลักหลุดเส้นทางสีเหลือง-ดำ",
+        status: "ดำเนินการเสร็จสิ้น"
+      },
+      {
+        id: "INC-2026-002",
+        date: "2026-12-05",
+        type: "Unsafe Condition",
+        dept: "Production",
+        title: "ตู้เชื่อมไฟฟ้าไม่มีสายดินต่อลงระบบเชื่อมดินหลักของโรงงาน",
+        theme: "ระบบความเสี่ยงกระแสไฟฟ้าเหนี่ยวนำรั่วไหลผ่านขั้วโลหะ",
+        status: "รอดำเนินการ"
+      }
+    ];
+
+    // Simulated Inspection Logs
+    let inspectionHistoryList = [
+      {
+        time: "10 ธ.ค. 2026, 09:30 น.",
+        id: "FE-01-A2",
+        type: "ถังดับเพลิงเคมีแห้ง",
+        inspector: "จป.ว. สมชาย รักดี",
+        details: "เกจวัดความดันปกติ, สลักอยู่ตำแหน่งเดิม, ท่อไม่ปริแตก",
+        status: "normal",
+        note: "-"
+      },
+      {
+        time: "10 ธ.ค. 2026, 11:15 น.",
+        id: "FL-04-A",
+        type: "รถยกดีเซล 3 ตัน",
+        inspector: "วิศวกร ยืนยง",
+        details: "ตรวจสอบระบบเบรกและแตรสัญญาณปกติ ปล่อยควันเสียสะสม",
+        status: "normal",
+        note: "-"
+      }
+    ];
+
+    // Active Permits To Work database
+    let activePTWsList = [
+      {
+        id: "PTW-2026-004",
+        type: "Hot Work",
+        location: "ซ่อมบำรุงหัวต่อท่อเชื่อม โซน C",
+        contractor: "บจก. เอ็นจิเนียริ่ง แอนด์ เซฟตี้ไทย",
+        startDate: "2026-12-14",
+        step: 3, // "Manager Approved"
+        status: "Approved"
+      },
+      {
+        id: "PTW-2026-005",
+        type: "Working at Heights",
+        location: "ล้างแผงระบายความร้อนภายนอกอาคาร",
+        contractor: "หจก. บริการงานช่างด่วน",
+        startDate: "2026-12-14",
+        step: 1, // "Officer Checking"
+        status: "Pending"
+      },
+      {
+        id: "PTW-2026-006",
+        type: "Confined Space",
+        location: "ตรวจสอบภายในไซโลพักรำข้าว",
+        contractor: "หจก. สหอุตสาหกรรมบำรุง",
+        startDate: "2026-12-15",
+        step: 2, // "Supervisor Checking"
+        status: "Pending"
+      }
+    ];
+
+    // LMS Employee Database for Training Matrix
+    let employeeTrainingList = [
+      { name: "คุณวิทวัส แสนดี", role: "พนักงานขับรถยก (Forklift)", general: "ผ่าน", fire: "ผ่าน", evacuation: "ผ่าน", heights: "-", confined: "-" },
+      { name: "คุณเกรียงไกร มั่นใจ", role: "พนักงานควบคุมการผลิต โซน A", general: "ผ่าน", fire: "ผ่าน", evacuation: "ผ่าน", heights: "-", confined: "-" },
+      { name: "คุณธิดารัตน์ งดงาม", role: "พนักงานคลังสินค้า", general: "ผ่าน", fire: "ผ่าน", evacuation: "ผ่าน", heights: "-", confined: "-" },
+      { name: "คุณนพดล เก่งกาจ", role: "ช่างซ่อมบำรุงระบบปรับอากาศ", general: "ผ่าน", fire: "ผ่าน", evacuation: "ผ่าน", heights: "ผ่าน", confined: "หมดอายุ ⚠️" },
+      { name: "คุณปิยะพัทธ์ ชำนาญคิด", role: "วิศวกรไฟฟ้าเครื่องกล", general: "ผ่าน", fire: "ผ่าน", evacuation: "ผ่าน", heights: "ผ่าน", confined: "ผ่าน" }
+    ];
+
+    // --- WIZARD HANDLERS ---
+    function wizardNext() {
+      if (wizardCurrentStep < 5) {
+        document.getElementById(`wizard-step-${wizardCurrentStep}`).classList.add('hidden');
+        wizardCurrentStep++;
+        document.getElementById(`wizard-step-${wizardCurrentStep}`).classList.remove('hidden');
+        updateWizardUI();
+      }
+    }
+
+    function wizardPrev() {
+      if (wizardCurrentStep > 1) {
+        document.getElementById(`wizard-step-${wizardCurrentStep}`).classList.add('hidden');
+        wizardCurrentStep--;
+        document.getElementById(`wizard-step-${wizardCurrentStep}`).classList.remove('hidden');
+        updateWizardUI();
+      }
+    }
+
+    function updateWizardUI() {
+      // Current step label in button area
+      document.getElementById('wizard-current-step-label').textContent = wizardCurrentStep;
+
+      // Badges classes
+      for (let i = 1; i <= 5; i++) {
+        let badge = document.getElementById(`wizard-badge-${i}`);
+        if (i < wizardCurrentStep) {
+          // Visited
+          badge.className = "wizard-step-badge flex items-center gap-2 text-xs md:text-sm font-semibold text-brand-800 bg-brand-100 border border-brand-200 px-3 py-1.5 rounded-full font-prompt";
+          badge.querySelector('span').className = "w-5 h-5 bg-brand-700 text-white rounded-full flex items-center justify-center text-[10px]";
+        } else if (i === wizardCurrentStep) {
+          // Current active
+          badge.className = "wizard-step-badge flex items-center gap-2 text-xs md:text-sm font-semibold text-brand-700 bg-brand-50 border-2 border-brand-500 px-3 py-1.5 rounded-full font-prompt";
+          badge.querySelector('span').className = "w-5 h-5 bg-brand-600 text-white rounded-full flex items-center justify-center text-[10px]";
+        } else {
+          // Future steps
+          badge.className = "wizard-step-badge flex items-center gap-2 text-xs md:text-sm font-semibold text-slate-400 px-3 py-1.5 rounded-full font-prompt";
+          badge.querySelector('span').className = "w-5 h-5 bg-slate-300 text-white rounded-full flex items-center justify-center text-[10px]";
+        }
+      }
+
+      // Hide or show Next vs. Submit buttons
+      if (wizardCurrentStep === 5) {
+        document.getElementById('wizard-btn-next').classList.add('hidden');
+        document.getElementById('wizard-btn-submit').classList.remove('hidden');
+      } else {
+        document.getElementById('wizard-btn-next').classList.remove('hidden');
+        document.getElementById('wizard-btn-submit').classList.add('hidden');
+      }
+
+      document.getElementById('wizard-btn-prev').disabled = (wizardCurrentStep === 1);
+    }
+
+
+    // --- SMART LEGAL COMPLIANCE ENGINE ---
+    function evaluateLegalOnboarding() {
+      // 1. Fetch values
+      companyProfile.name = document.getElementById('input-company-name').value || "สถานประกอบกิจการของท่าน";
+      companyProfile.type = document.getElementById('input-company-type').value;
+      companyProfile.businessType = document.getElementById('input-business-type').value;
+      companyProfile.totalEmployees = parseInt(document.getElementById('input-employee-count').value) || 120;
+      companyProfile.foreignWorkers = parseInt(document.getElementById('input-foreign-count').value) || 0;
+      companyProfile.contractors = parseInt(document.getElementById('input-contractor-count').value) || 0;
+      
+      let shiftsVal = "1";
+      let shiftsRadio = document.getElementsByName('input-shifts');
+      for (let r of shiftsRadio) {
+        if (r.checked) shiftsVal = r.value;
+      }
+      companyProfile.shifts = shiftsVal;
+
+      // Update company name globally in top bar
+      document.getElementById('header-company-name').textContent = companyProfile.name;
+
+      // Retrieve selected checklists
+      selectedMachinery = [];
+      const machCheckboxes = ["m_boiler", "m_crane", "m_forklift", "m_lift", "m_ammonia", "m_cnc", "m_height", "m_confined", "m_electrical"];
+      machCheckboxes.forEach(id => {
+        if (document.getElementById(id) && document.getElementById(id).checked) selectedMachinery.push(id);
+      });
+
+      selectedChemicals = [];
+      const chemCheckboxes = ["c_hazard", "c_lpg", "c_asbestos", "c_noise", "c_temp", "c_dust", "c_radiation", "c_flammable"];
+      chemCheckboxes.forEach(id => {
+        if (document.getElementById(id) && document.getElementById(id).checked) selectedChemicals.push(id);
+      });
+
+      selectedEnvironment = [];
+      const envCheckboxes = ["env_water", "env_waste", "env_factory3", "env_air", "spec_logistic", "spec_building"];
+      envCheckboxes.forEach(id => {
+        if (document.getElementById(id) && document.getElementById(id).checked) selectedEnvironment.push(id);
+      });
+
+      // 2. Compute compliance mandates according to Gกฎกระทรวง จป. 2565
+      const bt = companyProfile.businessType;
+      const emp = companyProfile.totalEmployees;
+
+      let safetyOfficerReqs = [];
+      let korPorOrReqs = "";
+
+      if (bt === "ac1") {
+        // บัญชี 1 (อันตรายสูงมาก - เหมืองแร่ โรงกลั่น ปิโตรเคมี)
+        safetyOfficerReqs.push({ level: "จป. หัวหน้างาน", desc: "ต้องมีสำหรับผู้ควบคุมงานทุกคน (ผ่านอบรม 12 ชม.)" });
+        safetyOfficerReqs.push({ level: "จป. บริหาร", desc: "ต้องมีสำหรับผู้จัดการ/ผู้บริหารทุกคน (ผ่านอบรม 12 ชม.)" });
+        
+        if (emp >= 2) {
+          safetyOfficerReqs.push({ level: "จป. วิชาชีพ", desc: "บังคับมีอย่างน้อย 1 คน ทำงานประจำเต็มเวลา ณ สถานประกอบการ" });
+        }
+        
+        // คปอ committee rules
+        if (emp >= 50 && emp <= 499) {
+          korPorOrReqs = "ต้องแต่งตั้งคณะกรรมการความปลอดภัย (คปอ.) จำนวนไม่น้อยกว่า 7 คน (ตัวแทนลูกจ้าง + นายจ้าง)";
+        } else if (emp >= 500) {
+          korPorOrReqs = "ต้องแต่งตั้งคณะกรรมการความปลอดภัย (คปอ.) จำนวนไม่น้อยกว่า 11 คน (ตัวแทนลูกจ้าง + นายจ้าง)";
+        } else {
+          korPorOrReqs = "จำนวนพนักงานน้อยกว่า 50 คน ได้รับการยกเว้นจัดตั้ง คปอ. ตามกฎกระทรวง";
+        }
+
+      } else if (bt === "ac2") {
+        // บัญชี 2 (โรงงานอุตสาหกรรม, งานก่อสร้าง, ขนส่ง, ซ่อมบำรุง)
+        safetyOfficerReqs.push({ level: "จป. หัวหน้างาน", desc: "ต้องแต่งตั้งหัวหน้างานทุกคนภายใน 180 วัน" });
+        safetyOfficerReqs.push({ level: "จป. บริหาร", desc: "ต้องแต่งตั้งผู้บริหาร/ผจก. แผนกทุกคน" });
+
+        if (emp >= 2 && emp <= 19) {
+          safetyOfficerReqs.push({ level: "จป. เทคนิค", desc: "ได้รับการยกเว้น แนะนำให้มี จป.เทคนิค" });
+        } else if (emp >= 20 && emp <= 49) {
+          safetyOfficerReqs.push({ level: "จป. เทคนิค", desc: "ต้องมีอย่างน้อย 1 คน (ผ่านการแต่งตั้งหรือฝึกอบรมเฉพาะทาง)" });
+        } else if (emp >= 50 && emp <= 99) {
+          safetyOfficerReqs.push({ level: "จป. เทคนิคขั้นสูง", desc: "ต้องแต่งตั้งประจำอย่างน้อย 1 คน หรือมี จป. วิชาชีพ ทดแทนได้" });
+        } else if (emp >= 100) {
+          safetyOfficerReqs.push({ level: "จป. วิชาชีพ", desc: "บังคับมีประจำอย่างน้อย 1 คน (ต้องเป็นผู้จบการศึกษาสาขาอาชีวอนามัยหรือผ่านการรับรอง)" });
+        }
+
+        // คปอ
+        if (emp >= 50 && emp <= 499) {
+          korPorOrReqs = "ต้องแต่งตั้ง คณะกรรมการ คปอ. ไม่น้อยกว่า 7 คน ประชุมและรายงานประจำเดือน";
+        } else if (emp >= 500) {
+          korPorOrReqs = "ต้องแต่งตั้ง คณะกรรมการ คปอ. ไม่น้อยกว่า 11 คน ประชุมและรายงานประจำเดือน";
+        } else {
+          korPorOrReqs = "จำนวนพนักงานต่ำกว่า 50 คน ได้รับการยกเว้นแต่งตั้ง คปอ.";
+        }
+
+      } else if (bt === "ac3") {
+        // บัญชี 3 (สำนักงาน โรงแรม ห้างสรรพสินค้า งานบริการทั่วไป)
+        safetyOfficerReqs.push({ level: "จป. หัวหน้างาน", desc: "แต่งตั้งหัวหน้างานประจำสำนักงานเพื่อดูแลจุดเสี่ยง" });
+        safetyOfficerReqs.push({ level: "จป. บริหาร", desc: "แต่งตั้งสำหรับผู้บริหารระดับผู้อำนวยการขึ้นไป" });
+        safetyOfficerReqs.push({ level: "จป. เทคนิค / วิชาชีพ", desc: "ได้รับการยกเว้นตามกฎหมายจป. ท้ายบัญชี 3" });
+
+        if (emp >= 50) {
+          korPorOrReqs = "ต้องแต่งตั้งคณะกรรมการ คปอ. จำนวนไม่น้อยกว่า 7 คน (สำหรับบางกลุ่มธุรกิจเฉพาะ)";
+        } else {
+          korPorOrReqs = "พนักงานต่ำกว่า 50 คน ได้รับการยกเว้นจัดตั้ง คปอ.";
+        }
+      }
+
+      // Render Reqs 1: จป.
+      let joPoHtml = "";
+      safetyOfficerReqs.forEach(req => {
+        joPoHtml += `
+          <div class="border-b border-slate-100 pb-2.5 last:border-b-0 last:pb-0">
+            <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded">${req.level}</span>
+            <p class="text-xs text-slate-600 mt-1 font-semibold">${req.desc}</p>
+          </div>
+        `;
+      });
+      document.getElementById('legal-jo-po-requirements').innerHTML = joPoHtml;
+
+      // Render Reqs 2: คปอ.
+      document.getElementById('legal-kor-por-or-requirements').innerHTML = `
+        <div class="p-3 bg-blue-50/50 rounded-lg border border-blue-100">
+          <span class="text-xs text-blue-800 font-bold block mb-1">มาตรฐานกรรมการความปลอดภัยองค์กร:</span>
+          <p class="text-xs text-slate-700 font-semibold leading-relaxed">${korPorOrReqs}</p>
+          <span class="text-[10px] text-blue-500 font-bold block mt-2">หน้าที่: ตรวจความปลอดภัยเดือนละครั้ง, จัดส่งสรุปภายใน 15 วัน</span>
+        </div>
+      `;
+
+      // Render Reqs 3: Machinery Laws & Certifications Cycles
+      let lawHtml = "";
+      let lawsCount = 0;
+
+      if (selectedMachinery.includes("m_boiler")) {
+        lawHtml += `
+          <div class="p-2 border border-amber-100 bg-amber-50/30 rounded text-xs">
+            <span class="font-bold text-slate-700">⚙️ ตรวจรับรองความปลอดภัยหม้อน้ำ (คป.1)</span>
+            <p class="text-[10px] text-slate-500 mt-0.5">ต้องดำเนินการโดยวิศวกรผู้ได้รับใบอนุญาตภาคีวิศวกรวิชาชีพขึ้นไป <strong class="text-amber-700">ทุกๆ 1 ปี</strong></p>
+          </div>
+        `;
+        lawsCount++;
+      }
+      if (selectedMachinery.includes("m_crane")) {
+        lawHtml += `
+          <div class="p-2 border border-amber-100 bg-amber-50/30 rounded text-xs">
+            <span class="font-bold text-slate-700">🏗️ การตรวจสอบและทดสอบปั้นจั่น (ปจ.1 / ปจ.2)</span>
+            <p class="text-[10px] text-slate-500 mt-0.5">พิกัด > 1-3 ตัน ตรวจสอบ <strong class="text-amber-700">ทุกๆ 6 เดือน</strong>, พิกัด > 3 ตัน ตรวจสอบ <strong class="text-amber-700">ทุกๆ 3 เดือน</strong></p>
+          </div>
+        `;
+        lawsCount++;
+      }
+      if (selectedMachinery.includes("m_forklift")) {
+        lawHtml += `
+          <div class="p-2 border border-slate-100 bg-slate-50 rounded text-xs">
+            <span class="font-bold text-slate-700">🚜 ตรวจวัดสภาพและทักษะขับขี่รถยก (Forklift)</span>
+            <p class="text-[10px] text-slate-500 mt-0.5">พนักงานขับต้องผ่านการทดสอบสมรรถภาพทางกาย และตรวจสภาพรถยกความปลอดภัย <strong class="text-slate-600">ทุกปี</strong></p>
+          </div>
+        `;
+        lawsCount++;
+      }
+      if (selectedChemicals.includes("c_noise")) {
+        lawHtml += `
+          <div class="p-2 border border-indigo-100 bg-indigo-50/20 rounded text-xs">
+            <span class="font-bold text-indigo-900">🔊 ตรวจวัดปริมาณระดับความดังเสียงหน้างาน</span>
+            <p class="text-[10px] text-slate-500 mt-0.5">หากเสียงดัง >= 85 dBA ต้องรายงานแผนอนุรักษ์การได้ยินและตรวจ <strong class="text-indigo-700">ปีละ 1 ครั้ง</strong></p>
+          </div>
+        `;
+        lawsCount++;
+      }
+      if (selectedChemicals.includes("c_dust")) {
+        lawHtml += `
+          <div class="p-2 border border-indigo-100 bg-indigo-50/20 rounded text-xs">
+            <span class="font-bold text-indigo-900">💨 ตรวจวิเคราะห์ฝุ่นละอองและควันเชื่อม</span>
+            <p class="text-[10px] text-slate-500 mt-0.5">ตรวจปริมาณความหนาแน่นสารเคมีปนเปื้อนในบรรยากาศ <strong class="text-indigo-700">อย่างน้อยปีละ 1 ครั้ง</strong></p>
+          </div>
+        `;
+        lawsCount++;
+      }
+
+      if (lawsCount === 0) {
+        lawHtml = `<p class="text-xs text-slate-400 text-center py-4">ไม่พบอุปกรณ์หรือเครื่องจักรที่มีความเสี่ยงพิเศษ</p>`;
+      }
+
+      document.getElementById('legal-machinery-laws-requirements').innerHTML = `
+        <div class="space-y-2">
+          ${lawHtml}
+        </div>
+      `;
+
+      // 3. AUTO-GENERATE ANNUAL MASTER PLAN
+      generateAnnualMasterPlan();
+
+      // Show container
+      document.getElementById('legal-evaluation-container').classList.remove('hidden');
+      document.getElementById('legal-evaluation-container').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function generateAnnualMasterPlan() {
+      masterPlanTasks = [];
+
+      // Static standard tasks
+      masterPlanTasks.push({ month: "มกราคม", task: "ประชุม คปอ. ประจำเดือนสัญจรครั้งแรก", rule: "ข้อบังคับ คปอ. กรมสวัสดิการฯ", frequency: "รายเดือน (Monthly)", owner: "ผู้จัดการความปลอดภัย", status: "เสร็จสิ้น", type: "static" });
+      masterPlanTasks.push({ month: "มีนาคม", task: "ซ้อมดับเพลิงย่อยและอบรมทางหนีไฟเบื้องต้นกะบ่าย", rule: "พระราชบัญญัติควบคุมอาคาร & อัคคีภัย", frequency: "ราย 6 เดือน", owner: "ทีมดับเพลิงประจำโรงงาน", status: "เสร็จสิ้น", type: "static" });
+      masterPlanTasks.push({ month: "มิถุนายน", task: "ประชุม คปอ. ทบทวนแผนซ่อมบำรุงประจำปีและแผนความเสี่ยง", rule: "ข้อบังคับ คปอ. กรมสวัสดิการฯ", frequency: "รายเดือน (Monthly)", owner: "ประธาน คปอ. (ผู้จัดการโรงงาน)", status: "รอดำเนินการ", type: "static" });
+      masterPlanTasks.push({ month: "พฤศจิกายน", task: "ซ้อมดับเพลิงและอพยพหนีไฟใหญ่ประจำโรงงาน (ร่วมกับหน่วยงานกู้ภัย)", rule: "กฎกระทรวงป้องกันอัคคีภัย พ.ศ. 2555", frequency: "ปีละ 1 ครั้ง (บังคับ)", owner: "จป.วิชาชีพ ร่วมกับ ดับเพลิงท้องถิ่น", status: "รอดำเนินการ", type: "static" });
+      masterPlanTasks.push({ month: "ธันวาคม", task: "ตรวจสุขภาพประจำปีของพนักงานตามปัจจัยเสี่ยง (สารเคมี แสง เสียง)", rule: "กฎกระทรวงการตรวจสุขภาพ พ.ศ. 2547", frequency: "ปีละ 1 ครั้ง", owner: "โรงพยาบาลคู่สัญญาฝ่ายบุคคล", status: "รอดำเนินการ", type: "static" });
+
+      // Dynamic tasks based on machinery
+      if (selectedMachinery.includes("m_boiler")) {
+        masterPlanTasks.push({ month: "พฤษภาคม", task: "ตรวจและรับรองความปลอดภัยหม้อไอน้ำพร้อมส่งเอกสาร คป.1", rule: "กฎกระทรวงหม้อน้ำ พ.ศ. 2558", frequency: "ปีละ 1 ครั้ง", owner: "วิศวกรเครื่องกลผู้รับใบอนุญาต", status: "รอดำเนินการ", type: "mach" });
+      }
+      if (selectedMachinery.includes("m_crane")) {
+        masterPlanTasks.push({ month: "สิงหาคม", task: "ตรวจสภาพและทดสอบความแข็งแรงของรถเครน / ปั้นจั่น (ปจ.1)", rule: "กฎกระทรวงเครื่องจักร ปั้นจั่น พ.ศ. 2564", frequency: "ปีละ 1 ครั้ง / รายไตรมาส", owner: "วิศวกรเครื่องกลผู้ตรวจสอบ", status: "รอดำเนินการ", type: "mach" });
+      }
+      if (selectedMachinery.includes("m_electrical")) {
+        masterPlanTasks.push({ month: "กันยายน", task: "ตรวจบำรุงรักษาระบบไฟฟ้าแรงสูงและแผงควบคุมสวิตช์หลักประจำปี", rule: "กฎกระทรวงความปลอดภัยเกี่ยวกับไฟฟ้า พ.ศ. 2558", frequency: "ปีละ 1 ครั้ง", owner: "วิศวกรไฟฟ้าประจำโรงงาน", status: "รอดำเนินการ", type: "mach" });
+      }
+
+      // Dynamic tasks based on chemicals & environment
+      if (selectedChemicals.includes("c_noise") || selectedChemicals.includes("c_dust")) {
+        masterPlanTasks.push({ month: "เมษายน", task: "ตรวจวัดสภาพแวดล้อมในการทำงาน (แสง เสียง ความร้อน ฝุ่นละออง)", rule: "กฎกระทรวงความร้อน แสง เสียง พ.ศ. 2559", frequency: "ปีละ 1 ครั้ง", owner: "สถาบันตรวจวัดสิ่งแวดล้อมเอกชน", status: "รอดำเนินการ", type: "env" });
+      }
+      if (selectedEnvironment.includes("env_waste")) {
+        masterPlanTasks.push({ month: "กรกฎาคม", task: "ทดสอบคุณภาพน้ำทิ้งจากระบบบำบัดน้ำเสียหลักและยื่นกรมโรงงาน", rule: "พระราชบัญญัติโรงงาน พ.ศ. 2535", frequency: "ทุกๆ 6 เดือน", owner: "ผู้ควบคุมระบบบำบัดน้ำเสีย", status: "รอดำเนินการ", type: "env" });
+      }
+
+      renderMasterPlanTable();
+    }
+
+    function renderMasterPlanTable() {
+      const tbody = document.getElementById('master-plan-table-body');
+      let html = "";
+
+      // Sort tasks by arbitrary month ordering
+      const monthOrder = {
+        "มกราคม": 1, "กุมภาพันธ์": 2, "มีนาคม": 3, "เมษายน": 4, "พฤษภาคม": 5, "มิถุนายน": 6,
+        "กรกฎาคม": 7, "สิงหาคม": 8, "กันยายน": 9, "ตุลาคม": 10, "พฤศจิกายน": 11, "ธันวาคม": 12
+      };
+
+      masterPlanTasks.sort((a, b) => monthOrder[a.month] - monthOrder[b.month]);
+
+      // Calculate quarterly count
+      let q1 = 0, q2 = 0, q3 = 0, q4 = 0;
+
+      masterPlanTasks.forEach((task, idx) => {
+        const m = monthOrder[task.month];
+        if (m <= 3) q1++;
+        else if (m <= 6) q2++;
+        else if (m <= 9) q3++;
+        else q4++;
+
+        const isCompleted = task.status === "เสร็จสิ้น";
+        const statusBadge = isCompleted 
+          ? `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold text-[10px]">เสร็จสิ้น</span>`
+          : `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold text-[10px]">รอดำเนินการ</span>`;
+
+        html += `
+          <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+            <td class="p-3.5 font-bold text-slate-700">${task.month}</td>
+            <td class="p-3.5 font-semibold text-slate-800">${task.task}</td>
+            <td class="p-3.5 text-slate-500">${task.rule}</td>
+            <td class="p-3.5 text-slate-400 font-medium">${task.frequency}</td>
+            <td class="p-3.5 text-slate-500">${task.owner}</td>
+            <td class="p-3.5">${statusBadge}</td>
+            <td class="p-3.5 text-center">
+              <div class="flex items-center justify-center gap-1.5">
+                <button onclick="toggleTaskStatus(${idx})" class="p-1 hover:bg-slate-100 text-slate-600 rounded transition" title="เปลี่ยนสถานะ">
+                  🔄
+                </button>
+                <button onclick="deleteTask(${idx})" class="p-1 hover:bg-rose-50 text-rose-600 rounded transition" title="ลบแผนงาน">
+                  🗑️
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+
+      // Update counters
+      document.getElementById('q1-tasks-count').textContent = `${q1} แผนงาน`;
+      document.getElementById('q2-tasks-count').textContent = `${q2} แผนงาน`;
+      document.getElementById('q3-tasks-count').textContent = `${q3} แผนงาน`;
+      document.getElementById('q4-tasks-count').textContent = `${q4} แผนงาน`;
+    }
+
+    function toggleTaskStatus(idx) {
+      if (masterPlanTasks[idx]) {
+        masterPlanTasks[idx].status = masterPlanTasks[idx].status === "เสร็จสิ้น" ? "รอดำเนินการ" : "เสร็จสิ้น";
+        renderMasterPlanTable();
+      }
+    }
+
+    function deleteTask(idx) {
+      if (confirm("คุณแน่ใจหรือไม่ที่จะลบแผนความปลอดภัยนี้ออกจากการจัดส่งประจำปี?")) {
+        masterPlanTasks.splice(idx, 1);
+        renderMasterPlanTable();
+      }
+    }
+
+    function openAddTaskModal() {
+      const taskName = prompt("พิมพ์ชื่อแผนงานความปลอดภัยที่ต้องการเพิ่ม:");
+      if (!taskName) return;
+      const monthInput = prompt("ระบุเดือนที่ปฏิบัติ (เช่น มกราคม, สิงหาคม, พฤศจิกายน):", "มกราคม");
+      if (!monthInput) return;
+      const ruleInput = prompt("พระราชบัญญัติบังคับใช้ หรือมาตรฐานอ้างอิง:", "นโยบายความมั่นคงปลอดภัยภายในองค์กร");
+      const ownerInput = prompt("ผู้รับผิดชอบหลัก:", "จป.วิชาชีพ");
+
+      masterPlanTasks.push({
+        month: monthInput,
+        task: taskName,
+        rule: ruleInput || "-",
+        frequency: "รายครั้ง / ปรับแต่งเอง",
+        owner: ownerInput || "-",
+        status: "รอดำเนินการ",
+        type: "custom"
+      });
+
+      renderMasterPlanTable();
+    }
+
+
+    // --- TAB SWITCHER LOGIC ---
+    function switchTab(tabId) {
+      // Hide all tabs
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      // Show chosen tab
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      // Update sidebar menu active classes
+      document.querySelectorAll('aside border-r button').forEach(el => {
+        el.className = el.className.replace('text-brand-700 bg-brand-50 border border-brand-100 font-semibold', 'text-slate-600 hover:bg-slate-50 hover:text-slate-900');
+        el.className = el.className.replace('text-indigo-700 bg-indigo-50 border border-indigo-100 font-semibold', 'text-slate-600 hover:bg-slate-50 hover:text-slate-900');
+        el.className = el.className.replace('text-purple-700 bg-purple-50 border border-purple-100 font-semibold', 'text-slate-600 hover:bg-slate-50 hover:text-slate-900');
+      });
+
+      const activeBtn = document.getElementById(`menu-${tabId}`);
+      if (activeBtn) {
+        if (tabId.includes('inspection') || tabId.includes('ptw') || tabId.includes('incident') || tabId.includes('training')) {
+          activeBtn.className = "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-brand-700 bg-brand-50 border border-brand-100 font-semibold transition text-left";
+        } else if (tabId.includes('hazard') || tabId.includes('predictive') || tabId.includes('gamification')) {
+          activeBtn.className = "w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-indigo-700 bg-indigo-50 border border-indigo-100 font-semibold transition text-left";
+        } else if (tabId.includes('assistant')) {
+          activeBtn.className = "w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-purple-700 bg-purple-50 border border-purple-100 font-semibold transition text-left";
+        } else {
+          activeBtn.className = "w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-brand-700 bg-brand-50 border border-brand-100 font-semibold transition text-left";
+        }
+      }
+
+      // Re-trigger charts layout update if predictive tab is selected
+      if (tabId === 'ai-predictive') {
+        initPredictiveCharts();
+      }
+    }
+
+
+    // --- QR SMART INSPECTION SYSTEM ---
+    const assetChecklists = {
+      "fire-ext-1": {
+        name: "ถังดับเพลิงเคมีแห้ง (FE-01-A2)",
+        meta: "ประเภท: Dry Chemical 15 lbs • โซน: คลังสินค้าคลัง 2",
+        checks: [
+          { key: "gauge", text: "เกจวัดเข็มชี้ช่องสีเขียวแรงดันปกติ (Green zone pressure)" },
+          { key: "pin", text: "สลักนิรภัยและซีลพลาสติกอยู่ครบถ้วนในจุดล็อก" },
+          { key: "hose", text: "สายฉีดไม่มีรอยร้าว ปริแตก หรืออุดตันโดยแมลง" },
+          { key: "body", text: "ตัวถังไม่ขึ้นสนิม ไม่มีรอยบุบกระแทกเสียหาย" }
+        ]
+      },
+      "forklift-1": {
+        name: "รถยกโฟล์คลิฟต์ดีเซล (FL-04-A)",
+        meta: "พิกัด: 3.0 ตัน • ฝ่าย: คลังสินค้าหลัก",
+        checks: [
+          { key: "brake", text: "ทดสอบการเบรกหน้า-หลังหยุดทันที ระยะปกติ" },
+          { key: "horn", text: "สัญญาณแตรและไฟวาบเตือนบนหลังคาทำงานชัดเจน" },
+          { key: "fluid", text: "ไม่มีน้ำมันไฮดรอลิกรั่วซึมใต้กระบอกยก" },
+          { key: "belt", text: "เข็มขัดนิรภัยยึดเหนี่ยวห้องคนขับล็อกได้มั่นคง" }
+        ]
+      },
+      "crane-1": {
+        name: "เครนเหนือศีรษะวิ่งรางเดี่ยว (CR-02-B)",
+        meta: "พิกัด: 5.0 ตัน • โซน: โครงสร้างแฟคทอรี่ B",
+        checks: [
+          { key: "wire", text: "สลิงเกลียวเหล็กไม่มีรอยขาด ปมขอด หรือน้ำมันแห้งเกรียม" },
+          { key: "hook", text: "ตะขอเบ็ดมีเซฟตี้แลทช์ล็อกกันหลุด และหมุนคล่อง" },
+          { key: "limit", text: "ระบบลิมิตสวิตช์ตัดไฟฟ้ากระแสหลักเมื่อดึงสุดทำงาน" },
+          { key: "pendant", text: "กล่องกดปุ่มบังคับไร้สายปุ่มกดเด้งคืนสภาพปกติ" }
+        ]
+      },
+      "electric-room": {
+        name: "ห้องควบคุมแผงไฟเมนหลัก (EE-RM-01)",
+        meta: "แรงดันไฟ: 380V • โซน: ตึกฝ่ายซ่อมบำรุงวิศวกรรม",
+        checks: [
+          { key: "door", text: "ประตูห้องล็อกปลอดภัยและติดตั้งป้าย 'ห้ามเข้าก่อนได้รับอนุญาต'" },
+          { key: "mat", text: "แผ่นยางฉนวนกันไฟฟ้าหน้าแผงควบคุมหลักสภาพสมบูรณ์แห้งดี" },
+          { key: "ext", text: "มีถังดับเพลิง CO2 ติดตั้งพร้อมใช้งานบริเวณห้องควบคุม" },
+          { key: "temp", text: "เครื่องปรับอากาศเป่าแผงสวิตช์ทำงานอุณหภูมิปกติไม่ร้อนอบอ้าว" }
+        ]
+      }
+    };
+
+    function generateMockQRCode() {
+      const selected = document.getElementById('inspection-asset-select').value;
+      const data = assetChecklists[selected];
+      document.getElementById('inspection-asset-label').textContent = data.name;
+    }
+
+    function simulateScanQR() {
+      const selected = document.getElementById('inspection-asset-select').value;
+      const data = assetChecklists[selected];
+
+      document.getElementById('checklist-asset-name').textContent = data.name + " (" + data.meta + ")";
+      document.getElementById('checklist-asset-meta').textContent = "ระบบจำลองตรวจสอบสด • สแกนล่าสุดเมื่อกี้";
+
+      // Render checks
+      let checksHtml = "";
+      data.checks.forEach((item, index) => {
+        checksHtml += `
+          <div class="flex items-start gap-2.5 p-2 bg-slate-50 border rounded hover:bg-slate-100 transition">
+            <input type="checkbox" id="check-${index}" checked class="mt-1 text-emerald-600 focus:ring-emerald-500 rounded">
+            <label for="check-${index}" class="text-xs font-semibold text-slate-700 cursor-pointer">${item.text}</label>
+          </div>
+        `;
+      });
+      document.getElementById('dynamic-checklist-items').innerHTML = checksHtml;
+
+      // Reset Form State
+      document.getElementById('inspection-result-status').value = "normal";
+      document.getElementById('inspection-notes').value = "";
+      document.getElementById('inspection-email-warning').classList.add('hidden');
+
+      // Show Card
+      document.getElementById('scanned-checklist-card').classList.remove('hidden');
+      document.getElementById('scanned-checklist-card').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function toggleInspectionWarning() {
+      const stat = document.getElementById('inspection-result-status').value;
+      if (stat === "defective") {
+        document.getElementById('inspection-email-warning').classList.remove('hidden');
+      } else {
+        document.getElementById('inspection-email-warning').classList.add('hidden');
+      }
+    }
+
+    function closeChecklistForm() {
+      document.getElementById('scanned-checklist-card').classList.add('hidden');
+    }
+
+    function submitInspectionForm() {
+      const selected = document.getElementById('inspection-asset-select').value;
+      const data = assetChecklists[selected];
+      const status = document.getElementById('inspection-result-status').value;
+      const notes = document.getElementById('inspection-notes').value || "-";
+
+      const now = new Date();
+      const timeStr = now.toLocaleDateString('th-TH') + ", " + now.toLocaleTimeString('th-TH') + " น.";
+
+      // Add to beginning of history list
+      inspectionHistoryList.unshift({
+        time: timeStr,
+        id: selected.toUpperCase(),
+        type: data.name,
+        inspector: "จป. " + (userRole === "officer" ? "สมชาย รักดี" : "ผู้บริหารใจดี"),
+        details: "ผ่านขั้นตอนเช็คลิสต์อิเล็กทรอนิกส์ทั้งหมด 4 รายการ",
+        status: status,
+        note: notes
+      });
+
+      renderInspectionHistory();
+      closeChecklistForm();
+
+      // Bonus point for inspection reporting
+      userSafetyScore += 10;
+      document.getElementById('header-safety-score').textContent = userSafetyScore;
+      document.getElementById('gamification-point-label').textContent = userSafetyScore;
+
+      alert("บันทึกการตรวจสอบความปลอดภัยสำเร็จ! ได้รับคะแนนสะสม EHS +10 คะแนน");
+    }
+
+    function renderInspectionHistory() {
+      const tbody = document.getElementById('inspection-history-table');
+      let html = "";
+
+      inspectionHistoryList.forEach(item => {
+        const isNormal = item.status === "normal";
+        const statusBadge = isNormal
+          ? `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px] font-bold">ปกติ (Pass)</span>`
+          : `<span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded text-[10px] font-bold animate-pulse">พบข้อบกพร่อง (Fail)</span>`;
+
+        html += `
+          <tr class="hover:bg-slate-50 transition border-b">
+            <td class="p-3 font-medium text-slate-500">${item.time}</td>
+            <td class="p-3 font-bold text-slate-800">${item.id}</td>
+            <td class="p-3 font-semibold text-slate-700">${item.type}</td>
+            <td class="p-3 text-slate-500">${item.inspector}</td>
+            <td class="p-3 text-slate-500 text-xs">${item.details}</td>
+            <td class="p-3">${statusBadge}</td>
+            <td class="p-3 text-slate-500 font-semibold">${item.note}</td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+
+    // --- E-PERMIT TO WORK (PTW) SYSTEM ---
+    function renderPTWBoard() {
+      const tbody = document.getElementById('ptw-dashboard-table');
+      let html = "";
+      let pendingCount = 0;
+
+      activePTWsList.forEach((ptw, idx) => {
+        if (ptw.status === "Pending") pendingCount++;
+
+        let stepsHtml = "";
+        if (ptw.step === 1) {
+          stepsHtml = `<span class="text-xs text-amber-600 font-bold">ขั้นที่ 1: ตรวจเช็คโดย จป.</span>`;
+        } else if (ptw.step === 2) {
+          stepsHtml = `<span class="text-xs text-blue-600 font-bold">ขั้นที่ 2: ตรวจหน้างานโดยหัวหน้างาน</span>`;
+        } else if (ptw.step === 3) {
+          stepsHtml = `<span class="text-xs text-emerald-600 font-bold">ขั้นที่ 3: อนุมัติโดยผู้จัดการ</span>`;
+        }
+
+        const isApproved = ptw.status === "Approved";
+        const statusBadge = isApproved
+          ? `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold text-[10px]">อนุมัติแล้ว</span>`
+          : `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold text-[10px] animate-pulse">รอดำเนินการ</span>`;
+
+        let actionBtn = "";
+        if (!isApproved) {
+          actionBtn = `
+            <button onclick="approvePTW(${idx})" class="px-2.5 py-1 bg-brand-600 hover:bg-brand-700 text-white rounded text-[10px] font-bold transition">
+              อนุมัติขั้นถัดไป
+            </button>
+          `;
+        } else {
+          actionBtn = `
+            <button onclick="closePTW(${idx})" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-900 text-white rounded text-[10px] font-bold transition">
+              ปิดงานปลอดภัย
+            </button>
+          `;
+        }
+
+        html += `
+          <tr class="hover:bg-slate-50 border-b">
+            <td class="p-3 font-bold text-slate-800">${ptw.id}</td>
+            <td class="p-3 font-semibold text-slate-700">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${ptw.type === 'Hot Work' ? 'bg-orange-100 text-orange-800' : ptw.type === 'Working at Heights' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'}">
+                ${ptw.type}
+              </span>
+            </td>
+            <td class="p-3">
+              <p class="font-bold text-slate-800 text-[11px]">${ptw.contractor}</p>
+              <p class="text-[10px] text-slate-400">${ptw.location}</p>
+            </td>
+            <td class="p-3 text-slate-500">${ptw.startDate}</td>
+            <td class="p-3">${stepsHtml}</td>
+            <td class="p-3">${statusBadge}</td>
+            <td class="p-3 text-center">${actionBtn}</td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+
+      // Update counters
+      document.getElementById('ptw-metric-pending').textContent = `${pendingCount} ฉบับ`;
+      document.getElementById('badge-active-ptw').textContent = `${pendingCount} รออนุมัติ`;
+    }
+
+    function approvePTW(idx) {
+      if (activePTWsList[idx]) {
+        if (activePTWsList[idx].step < 3) {
+          activePTWsList[idx].step++;
+          alert("อนุมัติความเห็นชอบขั้นถัดไปเรียบร้อยแล้ว!");
+        } else {
+          activePTWsList[idx].status = "Approved";
+          alert("อนุมัติเสร็จสิ้น สมบูรณ์! ใบอนุญาตทำงานออนไลน์ (E-Permit) เปิดใช้งานอย่างเป็นทางการ");
+        }
+        renderPTWBoard();
+      }
+    }
+
+    function closePTW(idx) {
+      if (confirm("คุณแน่ใจหรือไม่ว่าต้องการปิดงานนี้เมื่อส่งคืนพื้นที่ปลอดภัยแล้ว?")) {
+        activePTWsList[idx].status = "Completed";
+        // Remove from active view for demo
+        activePTWsList.splice(idx, 1);
+        renderPTWBoard();
+      }
+    }
+
+    function submitPTWRequest() {
+      const type = document.getElementById('ptw-work-type').value;
+      const location = document.getElementById('ptw-location').value;
+      const contractor = document.getElementById('ptw-contractor').value;
+      const date = document.getElementById('ptw-start-date').value || "2026-12-15";
+
+      const newId = "PTW-2026-0" + (activePTWsList.length + 5);
+
+      activePTWsList.push({
+        id: newId,
+        type: type,
+        location: location,
+        contractor: contractor,
+        startDate: date,
+        step: 1, // "จป.วิชาชีพ ตรวจสอบขั้นแรก"
+        status: "Pending"
+      });
+
+      renderPTWBoard();
+      alert("ยื่นแบบคำขอใบอนุญาตทำงานเรียบร้อยแล้ว! รอกระบวนการแจ้งเตือนและการสลักลายเซ็นต์อิเล็กทรอนิกส์ในระบบ");
+    }
+
+    function addNewContractor() {
+      const name = prompt("พิมพ์ชื่อ-นามสกุล พนักงานผู้รับเหมา:");
+      if (!name) return;
+      const comp = prompt("พิมพ์ชื่อบริษัทต้นสังกัด:", "บจก. รักษาความปลอดภัยไทย");
+
+      const tbody = document.getElementById('contractor-orientation-table');
+      const row = document.createElement('tr');
+      row.className = "hover:bg-slate-50 border-b";
+      row.innerHTML = `
+        <td class="p-3 font-semibold">${name}</td>
+        <td class="p-3">${comp}</td>
+        <td class="p-3">วันนี้ (อบรมแล้ว)</td>
+        <td class="p-3 text-emerald-600 font-bold">100/100 (ผ่าน)</td>
+        <td class="p-3">ปีถัดไป</td>
+        <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px] font-bold">ผ่านเกณฑ์</span></td>
+      `;
+      tbody.appendChild(row);
+    }
+
+
+    // --- JSA & INCIDENT REPORT SYSTEM with AI RCA ---
+    const aiRcaRules = {
+      "Near Miss": {
+        theme: "เกือบเกิดอุบัติเหตุจากการสัญจรรถยกกระแทกวัตถุจัดเก็บผิดกฎระเบียบ",
+        whys: [
+          "<strong>Why 1:</strong> ทำไมรถยกเกือบชนสายไฟหลัก? - เพราะคนขับเลี้ยวหลบพาเลทกระทันหัน",
+          "<strong>Why 2:</strong> ทำไมพาเลทถูกวางทับช่องทางจราจร? - เพราะพื้นที่คลังสินค้าปกติแน่นจัดและไม่พอดี",
+          "<strong>Why 3:</strong> ทำไมไม่มีพื้นที่วางปกติ? - เพราะยังไม่ได้รับรายงานขนย้ายกากขยะอุตสาหกรรมในจุดแยก",
+          "<strong>Why 4:</strong> ทำไมกากอุตสาหกรรมล้นช้า? - เพราะรอบผู้ตรวจสอบไม่ได้มาตามเวลาปกติสัปดาห์ก่อน",
+          "<strong>Why 5:</strong> ทำไมผู้รับเหมาล้างกากไม่มา? - ขาดการติดตามสถานะผ่านใบอนุญาตช่วงความถี่ต่ำสุด (Root Cause)"
+        ],
+        corrective: "กั้นเขตห้ามจอดและขจัดสิ่งปะปนในเส้นทางหลัก",
+        preventive: "จัดระเบียบตารางแจ้งกากขยะล่วงหน้าแบบเรียลไทม์ และประสาน คปอ. สรุปรายงานยื่นออนไลน์"
+      },
+      "Unsafe Condition": {
+        theme: "สภาพแวดล้อมทำงานชำรุดไม่มีครอบป้องกันเชิงกลวิศวกรรม",
+        whys: [
+          "<strong>Why 1:</strong> ทำไมตู้ไฟไม่มีหน้ากากและชิ้นส่วนป้องกัน? - เพราะช่างบำรุงรักษาถอดออกไปเมื่อซ่อมคราวก่อน",
+          "<strong>Why 2:</strong> ทำไมไม่เอามาปิดคืน? - เพราะลืมและมีใบงานเร่งด่วนในโซนเครื่องจักรตัด CNC",
+          "<strong>Why 3:</strong> ทำไมไม่มีใครตรวจสอบพบ? - เพราะไม่มีการติดป้ายสติ๊กเกอร์ QR Code เช็คลิสต์รายวัน",
+          "<strong>Why 4:</strong> ทำไมไม่ใช้กระดาษเช็คลิสต์ตรวจปกติ? - เพราะกระดาษเปียกชื้นสูญหายหน้าโรงงานบ่อยครั้ง",
+          "<strong>Why 5:</strong> ทำไมการตรวจแบบเดิมไม่มีประสิทธิภาพ? - เพราะขาดระบบ Smart QR Inspection บนระบบสมาร์ทโฟนของ จป. (Root Cause)"
+        ],
+        corrective: "จัดหาหน้ากากปิดตู้ไฟฟ้าชั่วคราวและกั้นรั้วเตือน",
+        preventive: "บังคับใช้ QR Code เช็คลิสต์ตู้ไฟทุกจุดในโรงงาน ป้อนผลลัพธ์ผ่าน EHS Platform อัตโนมัติ"
+      }
+    };
+
+    function renderIncidentTable() {
+      const tbody = document.getElementById('incident-log-table-body');
+      let html = "";
+
+      incidentsList.forEach(inc => {
+        html += `
+          <tr class="hover:bg-slate-50 border-b">
+            <td class="p-3 font-semibold text-slate-500">${inc.date}</td>
+            <td class="p-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${inc.type === 'Accident' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}">
+                ${inc.type}
+              </span>
+            </td>
+            <td class="p-3 font-semibold text-slate-700">${inc.dept}</td>
+            <td class="p-3 text-slate-800 font-medium">${inc.title}</td>
+            <td class="p-3 text-indigo-700 font-bold text-xs">${inc.theme}</td>
+            <td class="p-3 text-center">
+              <button onclick="simulateAIRca('${inc.type}', '${inc.title}')" class="px-2 py-1 bg-indigo-100 text-indigo-800 rounded text-[10px] font-bold hover:bg-indigo-200 transition">
+                ⚡ รันวิเคราะห์ RCA
+              </button>
+            </td>
+            <td class="p-3 text-slate-500 font-bold">${inc.status}</td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    function submitIncidentReport() {
+      const type = document.getElementById('inc-type').value;
+      const title = document.getElementById('inc-title').value;
+      const dept = document.getElementById('inc-dept').value;
+      const date = document.getElementById('inc-date').value || "2026-12-14";
+      const desc = document.getElementById('inc-description').value;
+
+      const newInc = {
+        id: "INC-2026-0" + (incidentsList.length + 1),
+        date: date,
+        type: type,
+        dept: dept,
+        title: title,
+        theme: "ประเมินเชิงรุกโดย AI (กำลังคำนวณ)",
+        status: "ตรวจสอบสด"
+      };
+
+      incidentsList.unshift(newInc);
+      renderIncidentTable();
+
+      // Automatically fire AI analysis panel
+      simulateAIRca(type, title, desc);
+
+      // Earn points
+      userSafetyScore += 50;
+      document.getElementById('header-safety-score').textContent = userSafetyScore;
+      document.getElementById('gamification-point-label').textContent = userSafetyScore;
+
+      alert("ส่งข้อมูลรายงานความปลอดภัยเรียบร้อยแล้ว! ได้รับสิทธิ์แต้มสะสมวัฒนธรรมความปลอดภัย +50 คะแนน");
+    }
+
+    function simulateAIRca(type, title, desc = "") {
+      const template = aiRcaRules[type] || aiRcaRules["Near Miss"];
+      
+      document.getElementById('ai-rca-theme').textContent = template.theme;
+      
+      let whysHtml = "";
+      template.whys.forEach(why => {
+        whysHtml += `<li class="border-b border-indigo-500/10 pb-1.5 last:border-0 last:pb-0">${why}</li>`;
+      });
+      document.getElementById('ai-rca-5whys').innerHTML = whysHtml;
+      
+      document.getElementById('ai-rca-corrective').textContent = template.corrective;
+      document.getElementById('ai-rca-preventive').textContent = template.preventive;
+
+      document.getElementById('ai-rca-result-card').classList.remove('hidden');
+      document.getElementById('ai-rca-result-card').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function createNewJSA() {
+      const title = prompt("ระบุหัวข้องานความปลอดภัยสกัด JSA:");
+      if (!title) return;
+      alert("จัดทำระบบ JSA เรียบร้อยแล้ว! ข้อมูลจะผูกเข้าสู่แบบคำขอความเสี่ยงของฝ่ายงานนั้นในรอบงาน");
+    }
+
+
+    // --- LMS & TRAINING MATRIX BOARD ---
+    function renderTrainingMatrix() {
+      const tbody = document.getElementById('training-matrix-table-body');
+      let html = "";
+
+      employeeTrainingList.forEach(emp => {
+        html += `
+          <tr class="hover:bg-slate-50 transition border-b">
+            <td class="p-4 font-bold text-slate-800">${emp.name}</td>
+            <td class="p-4 text-slate-500 font-semibold">${emp.role}</td>
+            <td class="p-4 text-center">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${emp.general.includes('หมดอายุ') ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                ${emp.general}
+              </span>
+            </td>
+            <td class="p-4 text-center">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${emp.fire.includes('หมดอายุ') ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                ${emp.fire}
+              </span>
+            </td>
+            <td class="p-4 text-center">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                ${emp.evacuation}
+              </span>
+            </td>
+            <td class="p-4 text-center text-slate-400 font-semibold">${emp.heights}</td>
+            <td class="p-4 text-center">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${emp.confined.includes('หมดอายุ') ? 'bg-rose-100 text-rose-800' : emp.confined === '-' ? 'text-slate-400' : 'bg-emerald-100 text-emerald-800'}">
+                ${emp.confined}
+              </span>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    function registerEmployeeToMatrix() {
+      const name = prompt("พิมพ์ชื่อ-นามสกุล พนักงานคนใหม่:");
+      if (!name) return;
+      const role = prompt("ระบุตำแหน่งงานความรับผิดชอบ:", "ผู้ปฏิบัติงานคลังสินค้า");
+
+      employeeTrainingList.push({
+        name: name,
+        role: role,
+        general: "ผ่าน",
+        fire: "ผ่าน",
+        evacuation: "ผ่าน",
+        heights: "-",
+        confined: "-"
+      });
+
+      renderTrainingMatrix();
+    }
+
+
+    // --- AI HAZARD DETECTION (PHOTO ANALYSIS SIMULATOR) ---
+    const hazardPresets = {
+      1: {
+        title: "สายไฟต่อพ่วงพาดพ้นพื้นอับและมีแอ่งน้ำขังหน้าแฟคทอรี่ B",
+        bbox: { top: "35%", left: "20%", width: "55%", height: "40%", label: "เสี่ยงกระแสไฟรั่วไหลระดับวิกฤต (High Risk)" },
+        hazard: "สายไฟไม่มีอุปกรณ์หุ้มฉนวนกันเปียกสัมผัสตรงกับน้ำขัง",
+        violation: "กฎกระทรวงกำหนดมาตรฐานในการบริหารความปลอดภัยเกี่ยวกับไฟฟ้า พ.ศ. 2558",
+        corrective: "ตัดแหล่งจ่ายแรงดันไฟฟ้าภายนอกอาคาร, ย้ายสายไฟฟ้าให้อยู่ระดับแขวนรางสูงกว่า 2 เมตร"
+      },
+      2: {
+        title: "พนักงานปีนขึ้นนั่งร้านสูง 4 เมตรโดยไม่สวมสายเซฟตี้ฮาร์เนสป้องกันภัยตก",
+        bbox: { top: "15%", left: "40%", width: "30%", height: "60%", label: "อันตรายพลัดตกจากที่สูง (> 2 เมตร) (High Risk)" },
+        hazard: "การขาดเข็มขัดนิรภัยคล้องล็อกกับตัวยึดภายนอกขณะยืนบนจุดลอยตัว",
+        violation: "กฎกระทรวงการทำงานก่อสร้างและที่สูง พ.ศ. 2564",
+        corrective: "หยุดปฏิบัติงานทันที, สั่งการให้ล็อกคล้องสายเกี่ยวดับเบิ้ลแลนยาร์ดกับจุดแข็งแกร่งก่อนขึ้นที่สูง"
+      },
+      3: {
+        title: "กล่องสินค้าและเศษวัสดุไม้พาเลทกีดขวางประตูทางออกหนีไฟชั้นคลังสินค้าหลัก",
+        bbox: { top: "45%", left: "30%", width: "40%", height: "45%", label: "ปิดกั้นทางอพยพหนีไฟอัคคีภัย (Medium Risk)" },
+        hazard: "การวางเก็บสิ่งสัมผัสในช่องทางวิ่งหนีอุทกภัยอัคคีภัยหลัก",
+        violation: "กฎกระทรวงกำหนดมาตรฐานการป้องกันและระงับอัคคีภัย พ.ศ. 2555",
+        corrective: "จัดกลุ่มรถยกและพนักงานเคลื่อนย้ายพาเลทสิ่งกีดขวางเข้าเขตจอดสีกราวน์ที่ปลอดภัยทันทีภายใน 15 นาที"
+      }
+    };
+
+    let activeHazardData = null;
+
+    function analyzeHazardPreset(id) {
+      const preset = hazardPresets[id];
+      activeHazardData = preset;
+
+      // Update Preview display visually
+      const preview = document.getElementById('ai-photo-preview');
+      const placeholder = document.getElementById('ai-visual-placeholder');
+      const bbox = document.getElementById('ai-bbox-overlay');
+
+      // Clear previous files
+      preview.src = "";
+      preview.classList.add('hidden');
+      placeholder.classList.add('hidden');
+
+      // Draw mock image visually using nice SVG background
+      bbox.style.top = preset.bbox.top;
+      bbox.style.left = preset.bbox.left;
+      bbox.style.width = preset.bbox.width;
+      bbox.style.height = preset.bbox.height;
+      document.getElementById('ai-bbox-label').textContent = preset.bbox.label;
+      bbox.classList.remove('hidden');
+
+      // Build SVG as image source for visual beauty
+      let svgMarkup = "";
+      if (id === 1) {
+        svgMarkup = `<svg width="350" height="250" viewBox="0 0 350 250" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="350" height="250" fill="#1e293b"/><circle cx="175" cy="180" r="50" fill="#38bdf8" opacity="0.3"/><path d="M 50 150 Q 150 220 300 130" stroke="#f43f5e" stroke-width="8" stroke-dasharray="8,6"/><text x="20" y="40" fill="#ffffff" font-family="Prompt" font-size="12">จำลอง: คราบเปียกชื้นสัมผัสทางเชื่อมจ่ายไฟหลัก</text></svg>`;
+      } else if (id === 2) {
+        svgMarkup = `<svg width="350" height="250" viewBox="0 0 350 250" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="350" height="250" fill="#0f172a"/><line x1="120" y1="50" x2="120" y2="220" stroke="#cbd5e1" stroke-width="4"/><line x1="200" y1="50" x2="200" y2="220" stroke="#cbd5e1" stroke-width="4"/><line x1="120" y1="90" x2="200" y2="90" stroke="#cbd5e1" stroke-width="4"/><line x1="120" y1="140" x2="200" y2="140" stroke="#cbd5e1" stroke-width="4"/><circle cx="160" cy="80" r="15" fill="#f43f5e"/><line x1="160" y1="95" x2="160" y2="160" stroke="#f43f5e" stroke-width="6"/><text x="20" y="40" fill="#ffffff" font-family="Prompt" font-size="12">จำลอง: งานบนที่สูง ขาดจุดยึดห่วงคล้องเกี่ยวสายเซฟตี้</text></svg>`;
+      } else if (id === 3) {
+        svgMarkup = `<svg width="350" height="250" viewBox="0 0 350 250" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="350" height="250" fill="#022c22"/><rect x="80" y="100" width="180" height="120" fill="#b45309" stroke="#f59e0b" stroke-width="2"/><text x="170" y="160" fill="#ffffff" font-family="Prompt" font-size="16" text-anchor="middle">EXIT BLOCKED</text><text x="20" y="40" fill="#ffffff" font-family="Prompt" font-size="12">จำลอง: สิ่งกีดขวางกล่องหนักกองทับหน้าทางเดินอพยพฉุกเฉิน</text></svg>`;
+      }
+
+      preview.src = "data:image/svg+xml;utf8," + encodeURIComponent(svgMarkup);
+      preview.classList.remove('hidden');
+
+      // Update AI text report fields
+      document.getElementById('ai-hazard-output').innerHTML = `
+        <div class="space-y-3.5">
+          <div class="flex justify-between items-center border-b pb-2">
+            <span class="text-xs font-bold text-slate-400">หัวข้อเสี่ยงภัย:</span>
+            <span class="bg-red-100 text-red-800 font-bold px-2.5 py-0.5 rounded text-[10px]">อันตรายระดับร้ายแรงสูงสุด</span>
+          </div>
+          <p class="text-sm font-bold text-slate-800">${preset.title}</p>
+
+          <div class="bg-slate-50 p-3 rounded border space-y-2">
+            <div>
+              <span class="text-[10px] text-slate-400 font-bold uppercase block">จุดสังเกตอันตราย (Unsafe Action Detected):</span>
+              <p class="text-slate-700 font-semibold">${preset.hazard}</p>
+            </div>
+            <div>
+              <span class="text-[10px] text-rose-500 font-bold uppercase block">กฎหมายขัดข้อบังคับไทย:</span>
+              <p class="text-slate-700 font-semibold text-rose-700">${preset.violation}</p>
+            </div>
+          </div>
+
+          <div class="p-3 bg-emerald-50 border border-emerald-100 rounded">
+            <span class="text-[10px] text-emerald-800 font-bold uppercase block">แนวทางการจัดการเร่งด่วนโดย AI:</span>
+            <p class="text-slate-700 font-semibold leading-relaxed mt-1">${preset.corrective}</p>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('ai-hazard-actions').classList.remove('hidden');
+    }
+
+    function handleHazardFile(input) {
+      if (input.files && input.files[0]) {
+        alert("ได้รับไฟล์รูปภาพเรียบร้อยแล้ว! วิศวกร AI กำลังคำนวณประมวลผลหาระดับความปลอดภัยขีดสุด...");
+        // Default to preset 1 for demo purposes
+        analyzeHazardPreset(1);
+      }
+    }
+
+    function transferToIncidentLog() {
+      if (!activeHazardData) return;
+
+      const now = new Date();
+      const dateStr = now.toISOString().split('T')[0];
+
+      incidentsList.unshift({
+        id: "INC-2026-0" + (incidentsList.length + 1),
+        date: dateStr,
+        type: "Unsafe Condition",
+        dept: "Production",
+        title: activeHazardData.title,
+        theme: activeHazardData.bbox.label,
+        status: "ตรวจสอบสด"
+      });
+
+      renderIncidentTable();
+      switchTab('operations-incidents');
+      alert("ยื่นเรื่องส่งจุดเสี่ยงเข้าสู่ Incident Log ของหน่วย จป. ความปลอดภัยสำเร็จแล้ว!");
+    }
+
+
+    // --- AI SAFETY ASSISTANT (CHATBOT) ---
+    const chatbotResponses = {
+      "ขอเกณฑ์การจัดตั้งคณะกรรมการความปลอดภัย (คปอ.) ตามกฎกระทรวงฉบับล่าสุด 2565": `
+        <p class="font-bold text-purple-900 mb-2">เกณฑ์การจัดตั้ง คปอ. ตามกฎกระทรวงกฎหมายความปลอดภัย จป. พ.ศ. 2565 ของไทย:</p>
+        <p class="mb-2 leading-relaxed">สัดส่วนตามจำนวนลูกจ้างของสถานประกอบการกลุ่มบัญชี 1 และบัญชี 2:</p>
+        <ul class="list-disc pl-5 mb-3 space-y-1">
+          <li><strong>พนักงาน 50 - 499 คน:</strong> ต้องมีคณะกรรมการความปลอดภัยฯ (คปอ.) ไม่น้อยกว่า <strong>7 คน</strong> (ประธาน 1, ตัวแทนลูกจ้าง 3, ตัวแทนหัวหน้างาน 2, และ จป.วิชาชีพเป็นเลขานุการ)</li>
+          <li><strong>พนักงาน >= 500 คนขึ้นไป:</strong> ต้องแต่งตั้ง คปอ. ไม่น้อยกว่า <strong>11 คน</strong></li>
+        </ul>
+        <p class="text-slate-600 bg-slate-50 p-2 border rounded"><strong>ระเบียบบังคับ:</strong> ต้องจัดให้มีการประชุมบอร์ด คปอ. อย่างน้อยเดือนละ 1 ครั้ง และส่งรายงานผลการตรวจสอบภายใน 15 วันนับจากวันประชุม</p>
+      `,
+      "ร่างขั้นตอนปฏิบัติงานมาตรฐาน (SOP) สำหรับการทำงานในที่อับอากาศ": `
+        <p class="font-bold text-purple-900 mb-2">โครงสร้างเอกสารมาตรฐานปฏิบัติงานปลอดภัย (SOP) ในที่อับอากาศ (Confined Space Entry):</p>
+        <ol class="list-decimal pl-5 mb-3 space-y-1.5 leading-relaxed">
+          <li><strong>ขั้นตอนที่ 1: การอนุญาตทำงาน (Permit)</strong> - บังคับยื่นขอผ่านระบบ E-Permit to Work ก่อนเข้าปฏิบัติงาน 24 ชั่วโมง</li>
+          <li><strong>ขั้นตอนที่ 2: การตรวจสอบบรรยากาศ (Atmospheric Testing)</strong> - วัดปริมาณก๊าซออกซิเจน (ต้องอยู่ระหว่าง 19.5% - 23.5%), ก๊าซพิษ และก๊าซติดไฟ (ต้องเป็น 0% LEL)</li>
+          <li><strong>ขั้นตอนที่ 3: การตัดแยกพลังงาน (Isolation)</strong> - ทำการล็อกกุญแจเดี่ยวและแขวนป้ายเตือน (LOTO - Lockout/Tagout) ระบบท่อส่งก๊าซและใบกวน</li>
+          <li><strong>ขั้นตอนที่ 4: เฝ้าระวังผู้เข้าทำความสะอาด</strong> - แต่งตั้งผู้ช่วยเหลือประจำหน้าช่องทางออกตลอดระยะเวลาห้ามละสายตา</li>
+        </ol>
+        <p class="text-[11px] text-slate-500 italic">ร่างตามมาตรฐานกฎกระทรวงที่อับอากาศ พ.ศ. 2562 และ ISO 45001 Clause 8.1.2</p>
+      `,
+      "รอบการตรวจสภาพและใบรับรอง ปจ.1 สำหรับปั้นจั่นเหนือศีรษะขนาด 10 ตัน": `
+        <p class="font-bold text-purple-900 mb-2">รอบระยะเวลาตรวจรับรองความปลอดภัยปั้นจั่นเหนือศีรษะ (Overhead Crane):</p>
+        <p class="mb-2 leading-relaxed">ตามกฎกระทรวงเครื่องจักรและปั้นจั่น พ.ศ. 2564:</p>
+        <ul class="list-disc pl-5 mb-3 space-y-1.5">
+          <li><strong>ขนาด 1 ตัน แต่ไม่เกิน 3 ตัน:</strong> ต้องตรวจทดสอบอย่างน้อยปีละ <strong>1 ครั้ง</strong></li>
+          <li><strong>ขนาดเกิน 3 ตัน ขึ้นไป (เช่น 10 ตัน):</strong> บังคับตรวจอย่างเป็นทางการ <strong class="text-rose-700">ทุกๆ 3 เดือน (ไตรมาสละครั้ง)</strong> โดยวิศวกรเครื่องกลผู้ได้รับอนุญาต</li>
+        </ul>
+        <p class="text-xs bg-purple-50 p-2.5 rounded border border-purple-100"><strong>เอกสารที่ต้องเก็บรักษา:</strong> แบบรายงานการตรวจรับรอง ปจ.1 พร้อมผลการทดสอบดึงโหลดน้ำหนัก (Load Test) เพื่อรอการเรียกตรวจประเมินตามเกณฑ์มาตรฐานความปลอดภัย</p>
+      `
+    };
+
+    function askChatbot(promptText) {
+      document.getElementById('chatbot-input').value = promptText;
+      sendChatbotMessage();
+    }
+
+    function sendChatbotMessage() {
+      const input = document.getElementById('chatbot-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const stream = document.getElementById('chatbot-stream');
+
+      // 1. Append User Message
+      const userRow = document.createElement('div');
+      userRow.className = "flex items-start gap-2.5 justify-end ml-auto max-w-[85%]";
+      userRow.innerHTML = `
+        <div class="bg-purple-600 text-white p-3 rounded-lg">
+          <p class="leading-relaxed">${text}</p>
+        </div>
+        <div class="p-2 bg-slate-200 text-slate-700 rounded-full shrink-0 font-bold">👤</div>
+      `;
+      stream.appendChild(userRow);
+
+      // Auto scroll
+      stream.scrollTop = stream.scrollHeight;
+      input.value = "";
+
+      // 2. Append Typing indicator
+      const typingRow = document.createElement('div');
+      typingRow.className = "flex items-start gap-2.5 max-w-[85%] typing-indicator-node";
+      typingRow.innerHTML = `
+        <div class="p-2 bg-purple-100 text-purple-700 rounded-full shrink-0 font-bold">🤖</div>
+        <div class="bg-slate-100 p-3 rounded-lg text-slate-500 animate-pulse">
+          กำลังค้นหาข้อกำหนดและร่างข้อกฎหมาย...
+        </div>
+      `;
+      stream.appendChild(typingRow);
+      stream.scrollTop = stream.scrollHeight;
+
+      // 3. Simulated Delay then reply
+      setTimeout(() => {
+        // Remove typing
+        const indicators = stream.querySelectorAll('.typing-indicator-node');
+        indicators.forEach(node => node.remove());
+
+        // Get matching response or fallback
+        let responseHtml = chatbotResponses[text];
+        if (!responseHtml) {
+          responseHtml = `
+            <p class="font-bold text-purple-900 mb-2">ผลลัพธ์การประเมินเบื้องต้นโดย AI Law Engine:</p>
+            <p class="mb-2">พิจารณาข้อซักถามเกี่ยวกับ: "${text}"</p>
+            <p class="leading-relaxed mb-2">อิงตามมาตรฐานความปลอดภัยในการทำงานของประเทศไทย พ.ศ. 2565 และ ISO 45001 มาตราข้อ 8.1.3 การประเมินตนเองทางกฎหมาย แนะนำให้สแกนตรวจสอบความสอดคล้องตามแผนงานความปลอดภัยประจำปี (Annual Safety Plan) หน้าแรก</p>
+            <span class="text-[10px] text-slate-400">ต้องการให้ช่วยเหลือร่างนโยบายความเสี่ยงด้านนี้โดยเฉพาะเพิ่มไหมครับ?</span>
+          `;
+        }
+
+        const aiRow = document.createElement('div');
+        aiRow.className = "flex items-start gap-2.5 max-w-[85%]";
+        aiRow.innerHTML = `
+          <div class="p-2 bg-purple-100 text-purple-700 rounded-full shrink-0 font-bold">🤖</div>
+          <div class="bg-slate-100 p-3 rounded-lg text-slate-700">
+            ${responseHtml}
+          </div>
+        `;
+        stream.appendChild(aiRow);
+        stream.scrollTop = stream.scrollHeight;
+      }, 1000);
+    }
+
+
+    // --- PREDICTIVE SAFETY ANALYTICS (CHART.JS) ---
+    let predRiskChartInst = null;
+    let predHazardChartInst = null;
+
+    function initPredictiveCharts() {
+      // Destory old instances
+      if (predRiskChartInst) predRiskChartInst.destroy();
+      if (predHazardChartInst) predHazardChartInst.destroy();
+
+      const ctxRisk = document.getElementById('pred-risk-chart');
+      if (ctxRisk) {
+        predRiskChartInst = new Chart(ctxRisk.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: ['ฝ่ายผลิต โซน A', 'ฝ่ายผลิต โซน B', 'คลังสินค้าหลัก', 'หน่วยซ่อมบำรุง', 'ห้องตรวจรับกากสิ่งปฏิกูล', 'สำนักงานส่วนหน้า'],
+            datasets: [{
+              label: 'ระดับดัชนีพยากรณ์ความเสี่ยงสะสม (Risk Index Score %)',
+              data: [42, 68, 85, 54, 30, 12],
+              backgroundColor: [
+                'rgba(16, 185, 129, 0.7)',
+                'rgba(245, 158, 11, 0.7)',
+                'rgba(239, 68, 68, 0.7)',
+                'rgba(59, 130, 246, 0.7)',
+                'rgba(139, 92, 246, 0.7)',
+                'rgba(100, 116, 139, 0.7)'
+              ],
+              borderColor: [
+                '#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#8b5cf6', '#64748b'
+              ],
+              borderWidth: 1.5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100,
+                title: { display: true, text: 'ดัชนีความน่าจะเป็นการเกิดเหตุ (%)', font: { family: 'Prompt', size: 10 } }
+              }
+            },
+            plugins: {
+              legend: { display: false }
+            }
+          }
+        });
+      }
+
+      const ctxHazard = document.getElementById('pred-hazard-types-chart');
+      if (ctxHazard) {
+        predHazardChartInst = new Chart(ctxHazard.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: ['ม.ค.', 'มี.ค.', 'พ.ค.', 'ก.ค.', 'ก.ย.', 'พ.ย.', 'ธ.ค.'],
+            datasets: [
+              {
+                label: 'คะแนนเสี่ยงจากสิ่งกีดขวาง/เส้นทางหนีไฟ',
+                data: [12, 18, 15, 25, 30, 42, 10],
+                borderColor: '#ef4444',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                fill: true,
+                tension: 0.3
+              },
+              {
+                label: 'คะแนนเสี่ยงกระแสไฟฟ้ารั่วไหลสะสม',
+                data: [8, 10, 24, 18, 12, 15, 8],
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                fill: true,
+                tension: 0.3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { font: { family: 'Prompt', size: 10 } } }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                title: { display: true, text: 'จำนวนครั้งสะสมประจำเดือน', font: { family: 'Prompt', size: 10 } }
+              }
+            }
+          }
+        });
+      }
+    }
+
+
+    // --- GAMIFICATION & REDEEM POINTS ---
+    function redeemPoints(points, rewardName) {
+      if (userSafetyScore >= points) {
+        userSafetyScore -= points;
+        document.getElementById('header-safety-score').textContent = userSafetyScore;
+        document.getElementById('gamification-point-label').textContent = userSafetyScore;
+        alert(`แลกรางวัลสำเร็จ! แลก "${rewardName}" ด้วยคะแนน ${points} คะแนน ยอดคงเหลือคือ ${userSafetyScore} คะแนน ระบบจัดเตรียมคูปองสแกนเข้ารหัสทางกลย่องแล้ว`);
+      } else {
+        alert("ขออภัย! คะแนนสะสมความปลอดภัยของคุณยังไม่เพียงพอต่อการแลกรับรางวัลรายการนี้ มาร่วมแจ้งจุดเสี่ยง Hazard Hunt เพื่อรับแต้มสะสมเพิ่มขึ้น!");
+      }
+    }
+
+
+    // --- AUTO-COMPLIANCE & DOCUMENTS ---
+    const mockDocumentTemplates = {
+      "สอ.1": `
+        <div class="border p-6 bg-slate-50 font-sarabun text-slate-800 space-y-6">
+          <div class="text-center font-bold text-base border-b pb-3 uppercase tracking-wider">
+            กระทรวงอุตสาหกรรม - แบบรายงานการครอบครองสารเคมีอันตราย (แบบ สอ.1)
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div><strong>ชื่อผู้ประกอบการ:</strong> <span class="underline">\${companyProfile.name}</span></div>
+            <div><strong>ประเภทนิติบุคคล:</strong> <span class="underline">บริษัทจำกัด</span></div>
+            <div><strong>ทะเบียนโรงงานเลขที่:</strong> <span class="underline">ร.3-2245-0219-TH</span></div>
+            <div><strong>จำนวนพนักงานทั้งหมด:</strong> <span class="underline">\${companyProfile.totalEmployees} คน</span></div>
+          </div>
+          <div class="border-t pt-4">
+            <p class="font-bold text-slate-900 mb-2">ตารางสารบัญสารเคมีอันตรายครอบครองตามเกณฑ์กฎกระทรวง:</p>
+            <table class="w-full text-left border text-xs font-sarabun">
+              <thead>
+                <tr class="bg-slate-200 border-b">
+                  <th class="p-2 border">อันดับ</th>
+                  <th class="p-2 border">ชื่อสารเคมีอันตราย</th>
+                  <th class="p-2 border">ปริมาณครอบครองเฉลี่ย (กิโลกรัม)</th>
+                  <th class="p-2 border">ลักษณะการเก็บรักษา</th>
+                  <th class="p-2 border">หมายเลขอ้างอิง SDS</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b">
+                  <td class="p-2 border">1</td>
+                  <td class="p-2 border">LPG (ก๊าซหุงต้มเหลวบรรจุถัง)</td>
+                  <td class="p-2 border">1,200 กก.</td>
+                  <td class="p-2 border">คลังจัดเก็บอาคารความดันสูงพิเศษนอกโรงงาน</td>
+                  <td class="p-2 border">SDS-LPG-0022</td>
+                </tr>
+                <tr class="border-b">
+                  <td class="p-2 border">2</td>
+                  <td class="p-2 border">แอมโมเนียเหลว (สารทำความเย็น)</td>
+                  <td class="p-2 border">800 กก.</td>
+                  <td class="p-2 border">ระบบปิดควบคุมอุณหภูมิโรงล้างขวดน้ำดื่ม</td>
+                  <td class="p-2 border">SDS-NH3-TH</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-slate-500 text-[10px] italic">ยื่นและลงนามอิเล็กทรอนิกส์แล้วโดย นายสมชาย (จป.วิชาชีพประจำสถานประกอบการ) เมื่อวันที่ 13 ธันวาคม 2026</p>
+        </div>
+      `,
+      "รายงานการดำเนินงาน จป.วิชาชีพ": `
+        <div class="border p-6 bg-slate-50 font-sarabun text-slate-800 space-y-6">
+          <div class="text-center font-bold text-base border-b pb-3">
+            แบบรายงานผลการปฏิบัติหน้าที่ของเจ้าหน้าที่ความปลอดภัยในการทำงานระดับวิชาชีพ
+          </div>
+          <p class="text-right"><strong>เรียน:</strong> อธิบดีกรมสวัสดิการและคุ้มครองแรงงาน</p>
+          <div class="space-y-2">
+            <p><strong>ข้าพเจ้า:</strong> นายสมชาย รักดี (เลขทะเบียนใบอนุมัติ จป.ว. 22-990-26)</p>
+            <p><strong>สถานประกอบการ:</strong> \${companyProfile.name}</p>
+            <p><strong>ผลสรุปการดำเนินงานรอบไตรมาสล่าสุด:</strong></p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>สแกนตรวจสอบความสอดคล้องด้านกฎหมายทางสายตา 5 รอบระบบ ผ่านเกณฑ์ประเมิน</li>
+              <li>การซ้อมดับเพลิงและอพยพประจำรอบไตรมาส มีสัดส่วนคนเข้าร่วม 100% (ผ่านเกณฑ์กฎหมาย)</li>
+              <li>จำนวนเหตุเกือบเกิดอุบัติเหตุ (Near Miss): ได้รับรายงาน <strong>2 เรื่อง</strong> ทำการปิดเคสและวิเคราะห์ RCA แล้วทั้งหมด</li>
+            </ul>
+          </div>
+          <p class="text-xs text-slate-400">สร้างรายงานอัตโนมัติด้วยระบบ VisionSafe EHS Analytics Core</p>
+        </div>
+      `,
+      "ISO 45001 Checksheet": `
+        <div class="border p-6 bg-slate-50 font-sarabun text-slate-800 space-y-4">
+          <div class="text-center font-bold text-base border-b pb-3 text-indigo-950">
+            ISO 45001:2018 Self-Assessment GAP Analysis Checklist
+          </div>
+          <div class="space-y-3">
+            <div class="p-2 border-b">
+              <span class="font-bold text-indigo-900 block">Clause 4: บริบทองค์กร (Context of the organization)</span>
+              <p class="text-[11px] text-slate-600">สถานะ: <strong class="text-emerald-600">สอดคล้องครบถ้วน (100%)</strong> - มีการวิเคราะห์ผู้มีส่วนได้ส่วนเสียและการประเมินขอบข่าย</p>
+            </div>
+            <div class="p-2 border-b">
+              <span class="font-bold text-indigo-900 block">Clause 5: ภาวะผู้นำและการมีส่วนร่วมของพนักงาน (Leadership and worker participation)</span>
+              <p class="text-[11px] text-slate-600">สถานะ: <strong class="text-emerald-600">สอดคล้องครบถ้วน (100%)</strong> - มีนโยบายความปลอดภัยลงนามกรรมการผู้จัดการใหญ่ และแต่งตั้งกรรมการ คปอ. ชัดเจน</p>
+            </div>
+            <div class="p-2 border-b">
+              <span class="font-bold text-indigo-900 block">Clause 6: การวางแผนเพื่อระบุอันตราย (Planning for the OHS system)</span>
+              <p class="text-[11px] text-slate-600">สถานะ: <strong class="text-amber-600">ต้องการเอกสารเพิ่มเติม (85%)</strong> - ขาดการอ้างอิงรหัส JSA ล่าสุดเข้าสู่แผนการระบุปัจจัยความเสี่ยงภายนอกอาคาร</p>
+            </div>
+          </div>
+        </div>
+      `
+    };
+
+    function previewDocument(docKey) {
+      let template = mockDocumentTemplates[docKey] || "<p>ไม่พบรูปแบบเอกสารตัวอย่าง</p>";
+      
+      // Interpolate values
+      template = template.replace(/\${companyProfile.name}/g, companyProfile.name);
+      template = template.replace(/\${companyProfile.totalEmployees}/g, companyProfile.totalEmployees);
+
+      document.getElementById('modal-document-title').textContent = docKey + " - เอกสารสรุปอัตโนมัติ";
+      document.getElementById('modal-document-body').innerHTML = template;
+      document.getElementById('document-preview-modal').classList.remove('hidden');
+    }
+
+    function closeDocumentPreview() {
+      document.getElementById('document-preview-modal').classList.add('hidden');
+    }
+
+
+    // --- RBAC DEMO CONTROL ---
+    function changeUserRole(role) {
+      userRole = role;
+      alert(`เปลี่ยนสิทธิ์มุมมองการใช้งานระบบเป็น: [${role === 'officer' ? 'จป. วิชาชีพ (สิทธิ์เต็ม)' : role === 'executive' ? 'ผู้บริหาร (ดูรายงาน/Predictive)' : 'พนักงานทั่วไป (เน้นแจ้งเหตุ/สะสมแต้ม)'}]`);
+      
+      // Adapt views based on role dynamically if needed
+      if (role === 'worker') {
+        // Highlight gamification and incident reports
+        switchTab('ai-gamification');
+      } else if (role === 'executive') {
+        // Highlight predictive analytics
+        switchTab('ai-predictive');
+      } else {
+        // Default onboarding/legal
+        switchTab('onboarding');
+      }
+    }
+
+
+    // --- INITIALIZATION ---
+    window.onload = function() {
+      // Create initial annual plan
+      evaluateLegalOnboarding();
+      renderInspectionHistory();
+      renderPTWBoard();
+      renderIncidentTable();
+      renderTrainingMatrix();
+      initPredictiveCharts();
+    };
+  </script>
+</body>
+</html>
